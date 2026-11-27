@@ -76,17 +76,17 @@ export default function CustomerDashboard() {
     const loadNowServing = async () => {
       const startOfToday = new Date();
       startOfToday.setHours(0, 0, 0, 0);
-      const { data, error } = await supabase
-        .from('queues')
-        .select('ticket_number, counter_id, user_id, service_name')
-        .eq('status', 'serving')
-        .gte('created_at', startOfToday.toISOString())
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      // Customers cannot read other people's rows (RLS); use the limited-column RPC.
+      const { data: snap, error } = await supabase.rpc('queue_snapshot', {
+        p_since: startOfToday.toISOString(),
+      });
+      const serving = (snap ?? [])
+        .filter((r: any) => r.status === 'serving')
+        .sort((a: any, b: any) => (a.created_at < b.created_at ? 1 : -1))[0];
+      const data: any = serving;
 
       if (data && !error) {
-        const isOwn = currentUserId && data.user_id === currentUserId;
+        const isOwn = !!data.is_mine;
         setLiveNowServing({
           number: data.ticket_number,
           counter: data.counter_id || 'Counter',
@@ -98,6 +98,8 @@ export default function CustomerDashboard() {
     };
 
     loadNowServing();
+    // RLS hides other customers' changes from realtime, so poll as well.
+    const nowServingPoll = setInterval(loadNowServing, 5000);
 
     // Real-time subscription — updates instantly when queue changes
     const channel = supabase
@@ -113,6 +115,7 @@ export default function CustomerDashboard() {
 
     return () => {
       supabase.removeChannel(channel);
+      clearInterval(nowServingPoll);
     };
   }, [currentUserId]);
 
@@ -218,12 +221,10 @@ export default function CustomerDashboard() {
         if (row.status === 'waiting') {
           const startOfToday = new Date();
           startOfToday.setHours(0, 0, 0, 0);
-          const { count } = await supabase
-            .from('queues')
-            .select('id', { count: 'exact', head: true })
-            .eq('status', 'waiting')
-            .gte('created_at', startOfToday.toISOString())
-            .lt('created_at', row.created_at);
+          const { data: count } = await supabase.rpc('queue_waiting_ahead', {
+            p_since: startOfToday.toISOString(),
+            p_before: row.created_at,
+          });
           setActiveTicket({
             number: row.ticket_number,
             service: row.service_name,

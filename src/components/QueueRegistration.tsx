@@ -144,11 +144,9 @@ export default function QueueRegistration() {
       const startOfToday = new Date();
       startOfToday.setHours(0, 0, 0, 0);
 
-      const { count: aheadCount, error: aheadError } = await supabase
-        .from('queues')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'waiting')
-        .gte('created_at', startOfToday.toISOString());
+      const { data: aheadCount, error: aheadError } = await supabase.rpc('queue_waiting_ahead', {
+        p_since: startOfToday.toISOString(),
+      });
       if (aheadError) {
         console.error('Failed to count waiting tickets:', aheadError.message);
         setSubmitError('Could not determine the current queue length. Please try again.');
