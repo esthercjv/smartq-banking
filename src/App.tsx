@@ -4,6 +4,7 @@ import { Landmark, Lock } from 'lucide-react';
 import { supabase } from './supabaseClient';
 
 // Common screens
+import LandingPage from "./components/LandingPage";
 import LoginScreen from './components/LoginScreen';
 import StaffLoginScreen from './components/StaffLoginScreen';
 import RegisterScreen from './components/RegisterScreen';
@@ -182,7 +183,7 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Entrance paths */}
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<LandingPage />} />
 
       <Route
         path="/login"
