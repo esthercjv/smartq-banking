@@ -1,0 +1,20 @@
+{
+  "intercept": 1.881486828662795,
+  "queue_length": 1.4669640345446529,
+  "arrival_hour": -0.04994961652245769,
+  "peak_hour": -1.1957912144497391,
+  "peak_hours": [
+    9,
+    10,
+    11,
+    14,
+    15,
+    16
+  ],
+  "rows_used": 57373,
+  "train_rows": 45898,
+  "test_rows": 11475,
+  "training_average_wait": 5.063343355556524,
+  "cv_mae_mean": 1.3358540150127995,
+  "note": "Trained on a public SIMULATED dataset (Smart Queue Wait-Time, bank_branch, Mon-Fri)."
+}

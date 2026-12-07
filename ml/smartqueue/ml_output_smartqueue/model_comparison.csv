@@ -1,0 +1,5 @@
+,MAE,RMSE,R2
+Baseline (training average),6.7979,11.9369,-0.0
+Linear regression,1.334,2.6616,0.9503
+Decision tree,1.2274,2.5496,0.9544
+Random forest,1.2179,2.5184,0.9555

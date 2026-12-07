@@ -4552,17 +4552,17 @@ export function SystemIntegrationScreen() {
                 
                 <div>
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Model</span>
-                  <p className="font-extrabold text-xs text-primary mt-1">Linear Regression (scikit-learn) · 437/547 rows</p>
+                  <p className="font-extrabold text-xs text-primary mt-1">Linear Regression (scikit-learn) · 45,898/57,373 rows</p>
                 </div>
 
                 <div>
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Test MAE</span>
-                  <p className="font-extrabold text-xs text-primary mt-1 font-mono">3.62 min</p>
+                  <p className="font-extrabold text-xs text-primary mt-1 font-mono">1.33 min</p>
                 </div>
 
                 <div>
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Test RMSE / R2</span>
-                  <p className="font-extrabold text-xs text-primary mt-1 font-mono">4.37 min / -0.02</p>
+                  <p className="font-extrabold text-xs text-primary mt-1 font-mono">2.66 min / 0.95</p>
                 </div>
 
                 <div className="flex flex-col justify-center items-center md:items-start">
