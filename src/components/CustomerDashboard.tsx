@@ -479,7 +479,7 @@ export default function CustomerDashboard() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="md:ml-[250px] pt-[80px] flex-grow min-h-screen p-4 md:p-8 bg-[#F2F2F2]">
+     <main className="md:ml-[250px] pt-[80px] flex-grow min-h-screen p-4 md:p-8 md:pt-[100px] bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

@@ -557,6 +557,35 @@ useEffect(() => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-outline-variant/30">
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-primary">Terminal Control</h2>
+              {assignedCounter ? (
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <span className="inline-flex items-center rounded-full bg-[#FED977] text-[#584400] px-2.5 py-1 text-[12px] font-bold leading-none">
+                    {/^counter\b/i.test(assignedCounter.name)
+                      ? assignedCounter.name
+                      : `Counter ${assignedCounter.name}`}
+                  </span>
+                  {assignedCounter.services && assignedCounter.services.length > 0 && (
+                    <>
+                      <span className="text-[12px] font-semibold text-on-surface-variant">Handles:</span>
+                      {assignedCounter.services.slice(0, 3).map((srv, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center rounded border border-[#C5C6CF] text-[#44464E] px-2 py-1 text-[12px] font-semibold leading-none"
+                        >
+                          {srv}
+                        </span>
+                      ))}
+                      {assignedCounter.services.length > 3 && (
+                        <span className="text-[12px] font-bold text-slate-400">
+                          +{assignedCounter.services.length - 3} more
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[12px] font-semibold text-slate-400 italic mt-3">Counter: Not assigned</p>
+              )}
             </div>
           </div>
 
