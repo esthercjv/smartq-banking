@@ -2131,6 +2131,7 @@ export function CounterManagementScreen() {
                     </span>
                   </div>
 
+                  <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mb-1">Counter</p>
                   <h3 className="text-sm font-extrabold text-primary mb-1">{counter.name}</h3>
                   
                   <p className="text-xs text-on-surface-variant font-bold mb-4 flex items-center gap-1.5">
@@ -2148,17 +2149,24 @@ export function CounterManagementScreen() {
                   </p>
 
                   <div className="space-y-2">
-                    <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Designated Services</p>
+                    <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Handles</p>
                     <div className="flex flex-wrap gap-1.5">
                       {counter.services.length > 0 ? (
-                        counter.services.map((srv, idx) => (
-                          <span 
-                            key={idx} 
-                            className="bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded text-[10px] font-bold"
-                          >
-                            {srv}
-                          </span>
-                        ))
+                        <>
+                          {counter.services.slice(0, 3).map((srv, idx) => (
+                            <span 
+                              key={idx} 
+                              className="border border-[#C5C6CF] text-[#44464E] px-2 py-0.5 rounded text-[12px] font-semibold leading-none"
+                            >
+                              {srv}
+                            </span>
+                          ))}
+                          {counter.services.length > 3 && (
+                            <span className="text-[12px] font-bold text-slate-400">
+                              +{counter.services.length - 3} more
+                            </span>
+                          )}
+                        </>
                       ) : (
                         <span className="text-[10px] font-bold text-slate-400">—</span>
                       )}
@@ -2879,6 +2887,7 @@ export function UserManagementScreen() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [staffCounters, setStaffCounters] = useState<Record<string, { name: string; services: string[] }>>({});
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -2901,6 +2910,23 @@ export function UserManagementScreen() {
     } else {
       setUsers(data || []);
     }
+
+    // Resolve each staff member's counter + handled services for the directory
+    const { data: counterRows } = await supabase
+      .from('counters')
+      .select('id, name, staff_id, services, status');
+    const counterByStaff: Record<string, { name: string; services: string[] }> = {};
+    for (const row of counterRows || []) {
+      if (!row.staff_id) continue;
+      const services = Array.isArray(row.services)
+        ? row.services.filter((s: unknown): s is string => typeof s === 'string')
+        : [];
+      if (!counterByStaff[row.staff_id] || row.status === 'active') {
+        counterByStaff[row.staff_id] = { name: row.name, services };
+      }
+    }
+    setStaffCounters(counterByStaff);
+
     setLoading(false);
   };
 
@@ -3049,6 +3075,35 @@ export function UserManagementScreen() {
                                 {user.full_name || (user.email ? user.email.split('@')[0] : '—')}
                               </span>
                               <span className="text-[10px] text-slate-400 font-mono">{user.id.slice(0, 8)}...</span>
+
+                              {user.role === 'staff' && (
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                  {staffCounters[user.id] ? (
+                                    <>
+                                      <span className="inline-flex items-center rounded-full bg-[#FED977] text-[#584400] px-2 py-0.5 text-[12px] font-bold leading-none">
+                                        {/^counter\b/i.test(staffCounters[user.id].name)
+                                          ? staffCounters[user.id].name
+                                          : `Counter ${staffCounters[user.id].name}`}
+                                      </span>
+                                      {staffCounters[user.id].services.slice(0, 3).map((srv, idx) => (
+                                        <span
+                                          key={idx}
+                                          className="inline-flex items-center rounded border border-[#C5C6CF] text-[#44464E] px-2 py-0.5 text-[12px] font-semibold leading-none"
+                                        >
+                                          {srv}
+                                        </span>
+                                      ))}
+                                      {staffCounters[user.id].services.length > 3 && (
+                                        <span className="text-[12px] font-bold text-slate-400">
+                                          +{staffCounters[user.id].services.length - 3} more
+                                        </span>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <span className="text-[12px] font-semibold text-slate-400 italic">Not assigned</span>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
