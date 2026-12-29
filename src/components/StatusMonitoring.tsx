@@ -13,7 +13,6 @@ import {
   Activity,
   Settings as SettingsIcon,
   Users,
-  Clock,
   Radio,
   Coffee,
   AlertTriangle,
@@ -21,7 +20,6 @@ import {
   Search,
   CheckCircle2,
   ListFilter,
-  Timer,
   TrendingUp,
   Terminal,
   Sliders
@@ -397,7 +395,7 @@ const handleLogout = async () => {
               </span>
             </div>
             <p className="text-[#7687b2] text-[10px] font-semibold mt-1 tracking-wider opacity-60 uppercase">
-              Enterprise Queue Management
+              BANK QUEUE MANAGEMENT
             </p>
           </div>
 
@@ -407,7 +405,6 @@ const handleLogout = async () => {
               onClick={() => navigate('/customer-dashboard')}
               className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left text-blue-100/60 hover:bg-white/5 transition-all cursor-pointer"
             >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
               <span>Dashboard</span>
             </button>
 
@@ -416,7 +413,6 @@ const handleLogout = async () => {
               onClick={() => navigate('/queue-registration')}
               className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left text-blue-100/60 hover:bg-white/5 transition-all cursor-pointer"
             >
-              <UserCheck className="w-4 h-4 shrink-0" />
               <span>Queue Registration</span>
             </button>
 
@@ -424,7 +420,6 @@ const handleLogout = async () => {
               type="button"
               className="flex items-center gap-3 p-3 rounded-xl font-bold text-xs text-left text-[#785d00] bg-[#fed977] shadow-md cursor-pointer"
             >
-              <Activity className="w-4 h-4 shrink-0" />
               <span>Status Monitoring</span>
             </button>
 
@@ -433,7 +428,6 @@ const handleLogout = async () => {
               onClick={() => navigate('/wait-time-prediction')}
               className="flex items-center gap-3 p-3 text-blue-100/60 hover:bg-white/5 rounded-xl font-medium text-xs text-left transition-colors cursor-pointer"
             >
-              <Timer className="w-4 h-4 shrink-0" />
               <span>Wait Time Prediction</span>
             </button>
 
@@ -443,7 +437,6 @@ const handleLogout = async () => {
                 onClick={() => navigate('/my-profile')}
                 className="flex items-center gap-3 p-3 text-blue-100/60 hover:bg-white/5 rounded-xl font-medium text-xs text-left transition-colors cursor-pointer"
               >
-                <SettingsIcon className="w-4 h-4 shrink-0" />
                 <span>My Profile</span>
               </button>
 
@@ -452,7 +445,6 @@ const handleLogout = async () => {
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-red-950/40 hover:bg-red-500 text-red-300 hover:text-white font-bold text-xs transition-colors cursor-pointer border border-red-500/20"
               >
-                <LogOut className="w-4 h-4" />
                 <span>Exit Portal</span>
               </button>
             </div>

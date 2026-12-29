@@ -5,19 +5,11 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Landmark, 
-  LogOut, 
   ChevronRight, 
   ArrowRight, 
   ArrowLeft, 
   User as UserIcon, 
-  Phone, 
-  LayoutDashboard,
-  UserCheck,
-  Activity,
-  Settings as SettingsIcon,
-  Sparkles,
-  Info,
-  Timer
+  Phone
 } from 'lucide-react';
 import { predictWaitMinutes } from '../ml/waitTimeModel';
 
@@ -222,7 +214,7 @@ export default function QueueRegistration() {
             </span>
           </div>
           <p className="text-on-primary-container text-[10px] font-semibold mt-1 tracking-wider opacity-60 uppercase">
-            Enterprise Queue Management
+            BANK QUEUE MANAGEMENT
           </p>
         </div>
 
@@ -232,7 +224,6 @@ export default function QueueRegistration() {
             onClick={() => navigate('/customer-dashboard')}
             className="flex items-center gap-3 p-3 rounded-xl font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
             <span>Dashboard</span>
           </button>
 
@@ -241,7 +232,6 @@ export default function QueueRegistration() {
             onClick={() => navigate('/queue-registration')}
             className="flex items-center gap-3 p-3 rounded-xl font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-secondary-container bg-secondary-container shadow-md"
           >
-            <UserCheck className="w-4 h-4 shrink-0" />
             <span>Queue Registration</span>
           </button>
 
@@ -250,7 +240,6 @@ export default function QueueRegistration() {
             onClick={() => navigate('/status-monitoring')}
             className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
           >
-            <Activity className="w-4 h-4 shrink-0" />
             <span>Status Monitoring</span>
           </button>
 
@@ -259,7 +248,6 @@ export default function QueueRegistration() {
             onClick={() => navigate('/wait-time-prediction')}
             className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
           >
-            <Timer className="w-4 h-4 shrink-0" />
             <span>Wait Time Prediction</span>
           </button>
 
@@ -269,7 +257,6 @@ export default function QueueRegistration() {
               onClick={() => navigate('/my-profile')}
               className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
             >
-              <SettingsIcon className="w-4 h-4 shrink-0" />
               <span>My Profile</span>
             </button>
 
@@ -278,7 +265,6 @@ export default function QueueRegistration() {
               onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
               <span>Exit Portal</span>
             </button>
           </div>
@@ -551,7 +537,6 @@ export default function QueueRegistration() {
                     />
                   </div>
                   <div className="flex items-start gap-2.5 text-[11px] text-on-surface-variant font-medium bg-amber-500/10 border border-amber-500/20 p-3.5 rounded-xl">
-                    <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <span>
                       Virtual queue ticket allocations are live. By issuing this token, Keep this app open to get alerts when your turn is near.
                     </span>
@@ -579,7 +564,6 @@ export default function QueueRegistration() {
                     disabled={isSubmitting || !fullName || !phoneNumber || !currentSelectedService || !!activeTicketGuard}
                     className="px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <Sparkles className="w-4 h-4 text-[#584400]" />
                     <span>{isSubmitting ? 'Issuing Ticket...' : 'Issue Virtual Ticket'}</span>
                   </button>
                 </div>

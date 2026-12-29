@@ -135,7 +135,7 @@ export default function ForgotPasswordScreen({ onNavigate }: ForgotPasswordScree
         {/* Back to Login link */}
         <div className="mt-8 pt-6 border-t border-outline-variant/30 text-center">
           <button
-            onClick={() => onNavigate('/')}
+            onClick={() => onNavigate('/login')}
             className="inline-flex items-center gap-2 text-xs font-bold text-secondary hover:underline cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />

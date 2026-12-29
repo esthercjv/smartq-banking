@@ -143,12 +143,14 @@ function AuthLayout({ children, isStaff }: AuthLayoutProps) {
 
           {isStaff ? (
             <>
-              <div className="w-10 h-10 bg-secondary-container rounded-xl flex items-center justify-center shadow-lg mb-6">
-                <Lock className="w-5 h-5 text-[#0A1F44]" />
+              <div className="flex items-center gap-3 mb-2">
+                <h1 className="text-4xl font-extrabold text-white leading-tight">
+                  Staff Portal
+                </h1>
+                <div className="w-10 h-10 bg-secondary-container rounded-xl flex items-center justify-center shadow-lg shrink-0">
+                  <Lock className="w-5 h-5 text-[#0A1F44]" />
+                </div>
               </div>
-              <h1 className="text-4xl font-extrabold text-white leading-tight mb-2">
-                Staff Portal
-              </h1>
               <span className="text-[#fed977] text-xs font-bold uppercase tracking-wider block mb-5">
                 Authorized Personnel Only
               </span>
@@ -156,11 +158,11 @@ function AuthLayout({ children, isStaff }: AuthLayoutProps) {
           ) : (
             <>
               <h1 className="text-4xl font-extrabold text-white leading-tight mb-5">
-                Advanced Banking <br />
+                Bank <br />
                 <span className="text-secondary-container">Queue Management</span>
               </h1>
               <p className="text-blue-100/60 font-light text-sm leading-relaxed">
-                Enhance operational efficiency and customer satisfaction with our real-time queue orchestration platform.
+                Improve daily operations and customer satisfaction with our real-time queue management system.
               </p>
             </>
           )}

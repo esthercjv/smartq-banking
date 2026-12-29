@@ -6,15 +6,13 @@ import {
   Landmark, 
   LogOut, 
   LayoutDashboard,
-  UserCheck,
   Activity,
   Settings as SettingsIcon,
   User,
   Mail,
   Phone,
   Briefcase,
-  CheckCircle2,
-  Timer
+  CheckCircle2
 } from 'lucide-react';
 import StaffNotificationBell from './StaffNotificationBell';
 import ManagementNotificationBell from './ManagementNotificationBell';
@@ -121,7 +119,7 @@ export default function MyProfile() {
               </span>
             </div>
             <p className="text-on-primary-container text-[10px] font-semibold mt-1 tracking-wider opacity-60 uppercase">
-              Enterprise Queue Management
+              BANK QUEUE MANAGEMENT
             </p>
           </div>
 
@@ -131,7 +129,6 @@ export default function MyProfile() {
               onClick={() => navigate('/customer-dashboard')}
               className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
             >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
               <span>Dashboard</span>
             </button>
 
@@ -140,7 +137,6 @@ export default function MyProfile() {
               onClick={() => navigate('/queue-registration')}
               className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
             >
-              <UserCheck className="w-4 h-4 shrink-0" />
               <span>Queue Registration</span>
             </button>
 
@@ -149,7 +145,6 @@ export default function MyProfile() {
               onClick={() => navigate('/status-monitoring')}
               className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
             >
-              <Activity className="w-4 h-4 shrink-0" />
               <span>Status Monitoring</span>
             </button>
 
@@ -158,7 +153,6 @@ export default function MyProfile() {
               onClick={() => navigate('/wait-time-prediction')}
               className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
             >
-              <Timer className="w-4 h-4 shrink-0" />
               <span>Wait Time Prediction</span>
             </button>
 
@@ -168,7 +162,6 @@ export default function MyProfile() {
                 onClick={() => navigate('/my-profile')}
                 className="flex items-center gap-3 p-3 rounded-xl font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-secondary-container bg-secondary-container shadow-md"
               >
-                <SettingsIcon className="w-4 h-4 shrink-0" />
                 <span>My Profile</span>
               </button>
 
@@ -177,7 +170,6 @@ export default function MyProfile() {
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
                 <span>Exit Portal</span>
               </button>
             </div>

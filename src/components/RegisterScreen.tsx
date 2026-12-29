@@ -8,9 +8,9 @@ interface RegisterScreenProps {
 }
 
 function validatePassword(pw: string): string | null {
-  if (pw.length < 8) return 'Password must be at least 8 characters long.';
-  if (!/[a-zA-Z]/.test(pw)) return 'Password must contain at least one letter.';
-  if (!/[0-9]/.test(pw)) return 'Password must contain at least one number.';
+  if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pw)) {
+    return 'Password must be at least 8 characters including one letter and one number.';
+  }
   return null;
 }
 
@@ -163,7 +163,7 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
                 />
               </div>
               <p className="text-[11px] text-on-surface-variant font-medium ml-0.5">
-                At least 8 characters, with a letter and a number.
+                At least 8 characters including one letter and one number.
               </p>
               {password.length > 0 && passwordError && (
                 <p className="text-[11px] text-error font-semibold ml-0.5">{passwordError}</p>
@@ -212,7 +212,7 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
         {/* Back to Login link */}
         <div className="mt-6 pt-5 border-t border-outline-variant/30 text-center">
           <button
-            onClick={() => onNavigate('/')}
+            onClick={() => onNavigate('/login')}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />

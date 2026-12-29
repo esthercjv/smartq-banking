@@ -249,20 +249,20 @@ if (userRole === 'staff') {
           </button>
         </form>
 
-        {/* Back to Customer Login */}
+        {/* Back to Main Page */}
         <div className="mt-8 pt-5 border-t border-outline-variant/20 text-center">
           <button
             type="button"
             onClick={() => {
               if (onNavigate) {
-                onNavigate('/login');
+                onNavigate('/');
               } else {
-                navigate('/login');
+                navigate('/');
               }
             }}
             className="text-secondary font-bold hover:underline text-[12px] cursor-pointer"
           >
-            &larr; Back to Customer Login
+            &larr; Back to Main Page
           </button>
         </div>
       </div>

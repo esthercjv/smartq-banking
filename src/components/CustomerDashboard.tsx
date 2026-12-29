@@ -5,16 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { 
   Landmark, 
-  LogOut, 
   CheckCircle2,
   Armchair,
-  QrCode, 
-  LayoutDashboard,
-  UserCheck,
-  Activity,
-  Settings as SettingsIcon,
-  Timer,
-  Clock
 } from 'lucide-react';
 
 export default function CustomerDashboard() {
@@ -386,7 +378,7 @@ export default function CustomerDashboard() {
             </span>
           </div>
           <p className="text-on-primary-container text-[10px] font-semibold mt-1 tracking-wider opacity-60 uppercase">
-            Enterprise Queue Management
+            BANK QUEUE MANAGEMENT
           </p>
         </div>
 
@@ -396,7 +388,6 @@ export default function CustomerDashboard() {
             onClick={() => navigate('/customer-dashboard')}
             className="flex items-center gap-3 p-3 rounded-xl font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-secondary-container bg-secondary-container shadow-md"
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
             <span>Dashboard</span>
           </button>
 
@@ -405,7 +396,6 @@ export default function CustomerDashboard() {
             onClick={() => navigate('/queue-registration')}
             className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
           >
-            <UserCheck className="w-4 h-4 shrink-0" />
             <span>Queue Registration</span>
           </button>
 
@@ -414,7 +404,6 @@ export default function CustomerDashboard() {
             onClick={() => navigate('/status-monitoring')}
             className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
           >
-            <Activity className="w-4 h-4 shrink-0" />
             <span>Status Monitoring</span>
           </button>
 
@@ -423,7 +412,6 @@ export default function CustomerDashboard() {
             onClick={() => navigate('/wait-time-prediction')}
             className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
           >
-            <Timer className="w-4 h-4 shrink-0" />
             <span>Wait Time Prediction</span>
           </button>
 
@@ -433,7 +421,6 @@ export default function CustomerDashboard() {
               onClick={() => navigate('/my-profile')}
               className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
             >
-              <SettingsIcon className="w-4 h-4 shrink-0" />
               <span>My Profile</span>
             </button>
 
@@ -442,7 +429,6 @@ export default function CustomerDashboard() {
               onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-all cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
               <span>Exit Portal</span>
             </button>
           </div>
@@ -490,7 +476,7 @@ export default function CustomerDashboard() {
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-primary">My Dashboard</h2>
               <p className="text-on-surface-variant text-sm font-medium mt-1">
-                Welcome back, here is your current queue status.
+                Welcome back! Here is your current queue status.
               </p>
             </div>
           </div>
@@ -575,9 +561,6 @@ export default function CustomerDashboard() {
                 </>
               ) : (
                 <div className="flex flex-col items-center justify-center h-full relative z-10 py-8 text-center gap-3">
-                  <div className="w-14 h-14 rounded-full bg-on-primary-container/20 flex items-center justify-center mb-2">
-                    <Clock className="w-7 h-7 text-blue-100/50" />
-                  </div>
                   <p className="text-secondary-fixed text-xs font-bold tracking-[0.2em] uppercase">
                     Now Serving
                   </p>
@@ -585,7 +568,7 @@ export default function CustomerDashboard() {
                     — —
                   </p>
                   <p className="text-xs text-blue-100/40 font-medium max-w-[200px] leading-relaxed">
-                    No customers are currently being served. The counter is idle.
+                    No customers are currently being served.
                   </p>
                 </div>
               )}
@@ -595,9 +578,6 @@ export default function CustomerDashboard() {
             <div className="lg:col-span-4 bg-surface-container-lowest rounded-3xl p-8 shadow-[0px_10px_35px_rgba(0,0,0,0.03)] border border-outline-variant/60 flex flex-col items-center justify-center text-center relative overflow-hidden">
               {!activeTicket ? (
                 <div className="flex flex-col items-center w-full">
-                  <div className="w-20 h-20 bg-surface-container-low border border-outline-variant/40 rounded-full flex items-center justify-center mb-6">
-                    <QrCode className="w-10 h-10 text-outline" />
-                  </div>
                   <h3 className="text-xl font-bold text-primary mb-2">No Active Queue</h3>
                   <p className="text-on-surface-variant text-sm font-medium mb-6 px-4">
                     You are not currently in line. Register now to receive your virtual ticket.

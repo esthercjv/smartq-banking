@@ -3233,23 +3233,16 @@ export function WaitTimePredictionScreen() {
   }, [navigate]);
 
   // Core forecast states (filled from live Supabase data)
-  const [serviceCode, setServiceCode] = useState<string>('');
   const [peopleAhead, setPeopleAhead] = useState<number>(0);
   const [activeTellers, setActiveTellers] = useState<number>(1);
 
-  // Interactive delay simulation state
-  const [isCalculating, setIsCalculating] = useState<boolean>(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  // Short loading state while the first live estimate is calculated on open
+  const [isCalculating, setIsCalculating] = useState<boolean>(true);
 
   // Live data loading flags
   const [isLoadingLive, setIsLoadingLive] = useState<boolean>(true);
   const [hasActiveTicket, setHasActiveTicket] = useState<boolean>(false);
-  const [ticketServiceName, setTicketServiceName] = useState<string>('');
   const [activeTicket, setActiveTicket] = useState<any>(null);
-
-  // Active services loaded from the services table
-  const [serviceOptions, setServiceOptions] = useState<{ id: string; name: string; baseTime: number | null }[]>([]);
-  const [servicesLoading, setServicesLoading] = useState<boolean>(true);
 
   // Live countdown: a fixed deadline per ticket position plus a 1-second clock.
   const [deadline, setDeadline] = useState<number | null>(null);
@@ -3279,31 +3272,31 @@ export function WaitTimePredictionScreen() {
       }
       setActiveTicket(ownTicket);
       setHasActiveTicket(!!ownTicket);
-      setTicketServiceName(ownTicket?.service_name ?? '');
+
+      // Customers cannot read other people's rows directly (RLS): use the same
+      // limited queue snapshot as the Status Monitoring page.
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const { data: snapData, error: snapError } = await supabase.rpc('queue_snapshot', {
+        p_since: startOfToday.toISOString(),
+      });
+      if (snapError) console.error('Error loading queue snapshot:', snapError.message);
+      const snap: any[] = snapData ?? [];
 
       if (ownTicket) {
-        // Show how many people are actually ahead of this customer.
-        const { count: aheadCount, error: aheadError } = await supabase
-          .from('queues')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', 'waiting')
-          .lt('created_at', ownTicket.created_at);
-        if (aheadError) {
-          console.error('Error counting customers ahead:', aheadError.message);
-          setPeopleAhead(ownTicket.waiting_ahead || 0);
+        if (ownTicket.status === 'waiting') {
+          // Same people-ahead logic as Status Monitoring: waiting tickets issued
+          // before this customer's own ticket.
+          const aheadCount = snap.filter(
+            (r: any) => r.status === 'waiting' && !r.is_mine && r.created_at < ownTicket.created_at
+          ).length;
+          setPeopleAhead(snapError ? (ownTicket.waiting_ahead || 0) : aheadCount);
         } else {
-          setPeopleAhead(aheadCount || 0);
-        }
-        if (ownTicket.service_id) {
-          setServiceCode(ownTicket.service_id);
+          setPeopleAhead(ownTicket.waiting_ahead || 0);
         }
       } else {
-        const { count, error } = await supabase
-          .from('queues')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', 'waiting');
-        if (error) console.error('Error loading queue length:', error.message);
-        else setPeopleAhead(count || 0);
+        // No ticket yet: current queue length, as if the customer joined now.
+        setPeopleAhead(snap.filter((r: any) => r.status === 'waiting').length);
       }
 
       // Active counters come from the counters table (minimum 1 for the formula).
@@ -3313,20 +3306,6 @@ export function WaitTimePredictionScreen() {
         .eq('status', 'active');
       if (counterError) console.error('Error loading active counters:', counterError.message);
       else setActiveTellers(activeCounterCount && activeCounterCount > 0 ? activeCounterCount : 1);
-
-      // Recent tickets — the customer only ever sees their own.
-      if (user) {
-        const { data: historyRows, error: historyError } = await supabase
-          .from('queues')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(10);
-        if (historyError) console.error('Error loading prediction history:', historyError.message);
-        else setHistoryList((historyRows || []) as any[]);
-      } else {
-        setHistoryList([]);
-      }
     } catch (err) {
       console.error('Failed to load live queue data:', err);
     } finally {
@@ -3334,36 +3313,21 @@ export function WaitTimePredictionScreen() {
     }
   };
 
-  // Load active services for the Service Type selector (once on mount).
+  // Initial automatic calculation, then keep the estimate live with the existing
+  // 10 second refresh (plus the Realtime subscription below).
   useEffect(() => {
-    const loadServices = async () => {
-      const { data, error } = await supabase
-        .from('services')
-        .select('id, name, base_wait_minutes')
-        .eq('status', 'active')
-        .order('code')
-        .order('name');
-      if (error) {
-        console.error('Failed to load services:', error.message);
-      } else {
-        setServiceOptions(
-          ((data ?? []) as { id: string; name: string; base_wait_minutes: number | null }[]).map(s => ({
-            id: s.id,
-            name: s.name,
-            baseTime: s.base_wait_minutes
-          }))
-        );
-      }
-      setServicesLoading(false);
+    let cancelled = false;
+    const runInitialLoad = async () => {
+      await loadLiveQueueData();
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      if (!cancelled) setIsCalculating(false);
     };
-    loadServices();
-  }, []);
-
-  // Initial load plus a 10 second refresh of the live branch data.
-  useEffect(() => {
-    loadLiveQueueData();
+    runInitialLoad();
     const poll = setInterval(loadLiveQueueData, 10000);
-    return () => clearInterval(poll);
+    return () => {
+      cancelled = true;
+      clearInterval(poll);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -3398,20 +3362,15 @@ export function WaitTimePredictionScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Simulation History log state (filled from real queue tickets)
-  const [historyList, setHistoryList] = useState<any[]>([]);
-
-  // Service resolution: real rows from the services table (active only).
-  const effectiveServiceCode =
-    serviceCode && serviceOptions.some(s => s.id === serviceCode)
-      ? serviceCode
-      : (serviceOptions[0]?.id ?? '');
-  const currentService = serviceOptions.find(s => s.id === effectiveServiceCode) ?? null;
-  const currentServiceName = currentService?.name || ticketServiceName || '—';
-
   // Wait-time estimate from the offline regression model (src/ml/waitTimeModel.ts).
-  // The model uses only queue length and hour of day; it is intentionally static.
-  const estimate = predictWaitMinutes(peopleAhead, new Date().getHours());
+  // Active ticket: people ahead + the hour the ticket was issued (the model
+  // applies the peak flag itself). No ticket: current queue length + current hour.
+  const activeTicketIssueHour = activeTicket?.created_at
+    ? new Date(activeTicket.created_at).getHours()
+    : null;
+  const predictionHour = activeTicketIssueHour ?? new Date().getHours();
+  const estimate = predictWaitMinutes(peopleAhead, predictionHour);
+  const isPredictionPeak = isPeakHour(predictionHour);
 
   const finalWaitTime = Math.max(1, Math.round(estimate));
 
@@ -3469,52 +3428,6 @@ export function WaitTimePredictionScreen() {
     setAlertPermission(result);
   };
 
-  const handleSimulate = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsCalculating(true);
-
-    // Always refresh from the latest live branch data.
-    loadLiveQueueData();
-
-    setTimeout(() => {
-      setIsCalculating(false);
-      showToast(`Wait time recalculated: ${finalWaitTime} minutes predicted.`);
-    }, 700);
-  };
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 4000);
-  };
-
-  // Actual wait = called_at - created_at (service time is excluded).
-  const getActualWait = (ticket: any): number | null => {
-    if (ticket?.called_at && ticket?.created_at) {
-      const diffMs = new Date(ticket.called_at).getTime() - new Date(ticket.created_at).getTime();
-      if (!Number.isNaN(diffMs) && diffMs >= 0) return Math.round(diffMs / 60000);
-    }
-    return null;
-  };
-
-  // Status badge derived from real values, never randomised. A ticket is
-  // Accurate when the actual wait is within 25% of the prediction or within
-  // 5 minutes; waiting/serving tickets are Pending.
-  const getPredictionStatus = (ticket: any, actualWait: number | null): string => {
-    if (ticket?.status === 'waiting' || ticket?.status === 'serving') return 'Pending';
-    if (ticket?.status === 'no_show') return 'No Show';
-    if (ticket?.status === 'completed') {
-      if (actualWait === null || ticket?.estimated_wait === null || ticket?.estimated_wait === undefined) return 'No Data';
-      const predicted = Number(ticket.estimated_wait);
-      const within = Math.abs(actualWait - predicted) <= Math.max(5, predicted * 0.25);
-      return within ? 'Accurate' : 'Drift Detected';
-    }
-    return 'No Data';
-  };
-
-  const displayedHistory = historyList;
-
   return (
     <div className="flex">
       <AdminSidebar activeItem="wait-time-prediction" />
@@ -3535,14 +3448,18 @@ export function WaitTimePredictionScreen() {
                   <h3 className="font-semibold text-primary text-base">Prediction Parameters</h3>
                 </div>
                 
-                <form onSubmit={handleSimulate} className="space-y-5">
+                <div className="space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-on-surface-variant">Current queue length (live)</label>
+                      <label className="text-xs font-semibold text-on-surface-variant">
+                        {hasActiveTicket ? 'People ahead (live)' : 'Current queue length (live)'}
+                      </label>
                       <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
                         {isLoadingLive ? 'Loading live data...' : peopleAhead}
                       </div>
-                      <p className="text-[10px] text-outline font-medium">Live from branch data</p>
+                      <p className="text-[10px] text-outline font-medium">
+                        {hasActiveTicket ? 'Live from branch data' : 'If you join now'}
+                      </p>
                     </div>
                     
                     <div className="space-y-1">
@@ -3566,33 +3483,13 @@ export function WaitTimePredictionScreen() {
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-on-surface-variant">Time of Day</label>
                     <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-xs font-bold bg-[#F2F2F2] text-primary">
-                      {isPeakHour(new Date().getHours()) ? 'Peak hours (9–11 and 14–16)' : 'Off-peak hours'}
+                      {isPredictionPeak ? 'Peak hours (9–11 and 14–16)' : 'Off-peak hours'}
                     </div>
-                    <p className="text-[10px] text-outline font-medium">Based on current time</p>
+                    <p className="text-[10px] text-outline font-medium">
+                      {hasActiveTicket ? 'Based on ticket issue time' : 'Based on current time'}
+                    </p>
                   </div>
-
-                  <button 
-                    type="submit"
-                    disabled={isCalculating}
-                    className="w-full bg-[#FFD05B] text-primary hover:bg-[#ffe08f] active:bg-[#e6c364] text-on-secondary-container font-semibold py-3 rounded-[6px] flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-all shadow-sm cursor-pointer disabled:opacity-75 disabled:cursor-wait"
-                  >
-                    {isCalculating ? (
-                      <>
-                        <motion.span 
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                          className="w-4 h-4 border-2 border-[#1A1C1C] border-t-transparent rounded-full block"
-                        />
-                        Processing Estimation...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-4 h-4" />
-                        Predict Wait Time
-                      </>
-                    )}
-                  </button>
-                </form>
+                </div>
               </section>
             </div>
 
@@ -3600,9 +3497,6 @@ export function WaitTimePredictionScreen() {
             <div className="lg:col-span-12 xl:col-span-7">
               <section className="bg-white rounded-xl shadow-sm border border-outline-variant/30 overflow-hidden h-full flex flex-col justify-between">
                 <div className="p-8 flex-grow flex flex-col items-center justify-center text-center">
-                  <div className="mb-6 p-4 rounded-full bg-[#eeeeee] flex items-center justify-center">
-                    <Clock className="w-12 h-12 text-[#00081e]" />
-                  </div>
                   <p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest mb-2">Predicted Wait Time</p>
                   
                   {isCalculating ? (
@@ -3619,10 +3513,6 @@ export function WaitTimePredictionScreen() {
                       <h2 className="text-[64px] font-extrabold text-[#00081e] leading-tight mb-2 font-mono">
                         {finalWaitTime} <span className="text-2xl font-medium text-[#44464e] font-sans">minutes</span>
                       </h2>
-                      <p className="text-[10px] text-outline font-medium max-w-sm mb-12">
-                        Estimate from a regression model trained on queue length and hour of day. Service type and counters are not model inputs. The estimate is approximate and may differ from your actual wait.
-                      </p>
-
                       {/* Device-alert opt-in — customers with an active ticket only */}
                       {!isLoadingLive && hasActiveTicket && alertPermission === 'default' && (
                         <div className="w-full max-w-md mb-4 rounded-xl border border-outline-variant/40 bg-[#F8F9FA] px-4 py-3 flex items-center justify-between gap-3 text-left">
@@ -3669,7 +3559,7 @@ export function WaitTimePredictionScreen() {
                               ) : (
                                 <p className="text-xs text-on-surface-variant font-medium mt-2">
                                   Ticket {activeTicket?.ticket_number} · {peopleAhead} ahead of you ·{' '}
-                                  {activeTicket?.service_name || currentServiceName}
+                                  {activeTicket?.service_name || '—'}
                                 </p>
                               )}
                               <div className="h-1 w-full bg-surface-container-high rounded-full overflow-hidden mt-4">
@@ -3700,148 +3590,14 @@ export function WaitTimePredictionScreen() {
                       )}
                     </>
                   )}
-
-                  {/* Wait Level Indicator */}
-                  <div className="w-full max-w-md">
-                    <div className="flex justify-between mb-3 px-1 text-xs font-bold text-outline">
-                      <span className="text-green-600">Low</span>
-                      <span className="text-secondary">Moderate</span>
-                      <span className="text-[#ba1a1a]">High</span>
-                    </div>
-                    <div className="h-3 w-full bg-surface-container-high rounded-full overflow-hidden flex relative">
-                      <div className="h-full bg-green-500/30" style={{ width: '30%' }}></div>
-                      <div className="h-full bg-secondary/30" style={{ width: '40%' }}></div>
-                      <div className="h-full bg-[#ba1a1a]/30" style={{ width: '30%' }}></div>
-                      
-                      {/* Dynamic Indicator Pin Positioned based on finalWaitTime */}
-                      <motion.div 
-                        className="absolute -top-1 w-4 h-5 bg-[#00081e] rounded-sm shadow-md border-2 border-white cursor-help"
-                        style={{ 
-                          left: `${(() => {
-                            if (finalWaitTime <= 10) {
-                              return Math.max(2, (finalWaitTime / 10) * 28);
-                            } else if (finalWaitTime <= 25) {
-                              return 30 + ((finalWaitTime - 10) / 15) * 40;
-                            } else {
-                              return Math.min(96, 70 + ((finalWaitTime - 25) / 35) * 26);
-                            }
-                          })()}%`
-                        }}
-                        transition={{ type: 'spring', stiffness: 100, damping: 15 }}
-                      />
-                    </div>
-                    
-                    <p className="mt-4 font-bold text-xs flex justify-center items-center gap-1.5" style={{ color: finalWaitTime < 15 ? '#16a34a' : finalWaitTime < 30 ? '#755b00' : '#ba1a1a' }}>
-                      <span className="inline-block w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: finalWaitTime < 15 ? '#16a34a' : finalWaitTime < 30 ? '#755b00' : '#ba1a1a' }}></span>
-                      Wait level: {finalWaitTime < 15 ? 'Low' : finalWaitTime < 30 ? 'Moderate' : 'High'}
-                    </p>
-                  </div>
                 </div>
               </section>
             </div>
             
           </div>
 
-          {/* Bottom: Recent Predictions Table */}
-          <div className="col-span-12 animate-fade-in">
-            <section className="bg-white rounded-xl shadow-sm border border-outline-variant/30 overflow-hidden">
-              <div className="p-6 border-b border-outline-variant/30 flex justify-between items-center bg-white">
-                <div className="flex items-center gap-2">
-                  <Clock className="text-secondary w-5 h-5" />
-                  <h3 className="font-bold text-primary text-sm">Recent Predictions</h3>
-                </div>
-                <div className="text-xs text-outline font-semibold">
-                  Showing {displayedHistory.length} records
-                </div>
-              </div>
-              
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#00081e] text-white">
-                    <tr>
-                      <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[11px]">Time Generated</th>
-                      <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[11px]">Service Type</th>
-                      <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[11px]">Input Parameters</th>
-                      <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[11px] text-center">Predicted Time</th>
-                      <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[11px] text-center">Actual Wait</th>
-                      <th className="px-6 py-4 font-semibold uppercase tracking-wider text-[11px] text-center">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-primary font-semibold">
-                    {displayedHistory.length > 0 ? (
-                      displayedHistory.map((ticket, index) => {
-                        const actualWait = getActualWait(ticket);
-                        const status = getPredictionStatus(ticket, actualWait);
-                        return (
-                          <tr key={ticket.id} className={index % 2 === 1 ? 'bg-[#F2F2F2]' : 'bg-white hover:bg-slate-50 border-b border-outline-variant/10'}>
-                            <td className="px-6 py-4 font-mono text-[11px] text-on-surface-variant font-bold">{ticket.issued_time || '--'}</td>
-                            <td className="px-6 py-4 font-bold">{ticket.service_name || '--'}</td>
-                            <td className="px-6 py-4 text-on-surface-variant font-medium">QL: {ticket.waiting_ahead ?? 0}</td>
-                            <td className="px-6 py-4 font-bold text-primary text-center text-sm">
-                              {ticket.estimated_wait !== null && ticket.estimated_wait !== undefined ? `${ticket.estimated_wait} mins` : '--'}
-                            </td>
-                            <td className="px-6 py-4 text-center font-bold text-on-surface-variant">
-                              {actualWait !== null ? `${actualWait} mins` : '--'}
-                            </td>
-                            <td className="px-6 py-4 text-center">
-                              {status === 'Pending' ? (
-                                <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                                  Pending
-                                </span>
-                              ) : status === 'Accurate' ? (
-                                <span className="px-3 py-1 rounded-full bg-[#dcfce7] text-[#15803d] text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                                  Accurate
-                                </span>
-                              ) : status === 'Drift Detected' ? (
-                                <span className="px-3 py-1 rounded-full bg-[#ffe4e6] text-[#ba1a1a] text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                                  Drift Detected
-                                </span>
-                              ) : status === 'No Show' ? (
-                                <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                                  No Show
-                                </span>
-                              ) : (
-                                <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                                  No Data
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    ) : (
-                      <tr>
-                        <td colSpan={6} className="px-6 py-12 text-center text-xs text-outline font-semibold">
-                          No predictions yet. Register for a queue to see your history.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>
-
-          {/* Footer Branding */}
-          <footer className="pt-4 text-center text-on-surface-variant/50 text-[10px] uppercase tracking-widest leading-loose">
-            SmartQ Predictive Engine — Powered by live queue analytics
-          </footer>
-
         </div>
       </AdminLayout>
-
-      {/* Dynamic Toast Alerts - Elegant replacement to browser alerts */}
-      {toastMessage && (
-        <motion.div 
-          initial={{ opacity: 0, y: 50, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="fixed bottom-8 right-8 bg-[#00081e] text-[#FFD700] text-xs font-bold px-4 py-3.5 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-2"
-        >
-          <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
-          <span>{toastMessage}</span>
-        </motion.div>
-      )}
-
     </div>
   );
 }
