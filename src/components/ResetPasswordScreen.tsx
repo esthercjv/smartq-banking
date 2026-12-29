@@ -73,7 +73,7 @@ export default function ResetPasswordScreen() {
           {isDone ? (
             <div className="text-center space-y-4 py-4">
               <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto" />
-              <h2 className="text-xl font-bold text-primary">Password Updated</h2>
+              <h2 className="font-serif text-xl font-semibold leading-tight text-primary">Password Updated</h2>
               <p className="text-sm text-on-surface-variant">
                 Your password has been reset successfully. Redirecting you to login...
               </p>
@@ -81,7 +81,7 @@ export default function ResetPasswordScreen() {
           ) : (
             <>
               <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold text-primary">Set New Password</h2>
+                <h2 className="font-serif text-2xl font-semibold leading-tight text-primary">Set New Password</h2>
                 <p className="text-sm text-on-surface-variant mt-1">Enter your new password below</p>
               </div>
 

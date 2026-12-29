@@ -474,7 +474,7 @@ export default function CustomerDashboard() {
           {/* Page Title Row */}
           <div className="mb-6 flex justify-between items-end">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-primary">My Dashboard</h2>
+              <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">My Dashboard</h2>
               <p className="text-on-surface-variant text-sm font-medium mt-1">
                 Welcome back! Here is your current queue status.
               </p>
@@ -487,7 +487,7 @@ export default function CustomerDashboard() {
               <span className="text-[11px] font-semibold text-outline uppercase tracking-wider">
                 My Queue Number
               </span>
-              <span className="text-3xl font-extrabold text-primary font-mono tracking-wide">
+              <span className="text-3xl font-extrabold text-primary font-sans tracking-wide">
                 {activeTicket ? activeTicket.number : 'None'}
               </span>
             </div>
@@ -534,7 +534,7 @@ export default function CustomerDashboard() {
                       <span className="text-secondary-fixed text-xs font-bold tracking-[0.2em] uppercase">
                         Now Serving
                       </span>
-                      <div className="text-8xl font-black text-surface-container-lowest mt-2 tracking-tighter hover:scale-105 transition-transform origin-left font-mono">
+                      <div className="text-8xl font-black text-surface-container-lowest mt-2 tracking-tighter hover:scale-105 transition-transform origin-left font-sans">
                         {liveNowServing.number}
                       </div>
                     </div>
@@ -564,7 +564,7 @@ export default function CustomerDashboard() {
                   <p className="text-secondary-fixed text-xs font-bold tracking-[0.2em] uppercase">
                     Now Serving
                   </p>
-                  <p className="text-2xl font-bold text-surface-container-lowest/60 font-mono">
+                  <p className="text-2xl font-bold text-surface-container-lowest/60 font-sans">
                     — —
                   </p>
                   <p className="text-xs text-blue-100/40 font-medium max-w-[200px] leading-relaxed">
@@ -608,7 +608,7 @@ export default function CustomerDashboard() {
                     <div className="absolute top-1/2 -right-3 w-6 h-6 bg-white rounded-full translate-y-[-50%]" />
 
                     <span className="text-[10px] text-[#584400] tracking-widest uppercase font-bold">Your Identifier</span>
-                    <span className="text-4xl font-extrabold text-[#0A1F44] tracking-wider font-mono my-2">
+                    <span className="text-4xl font-extrabold text-[#0A1F44] tracking-wider font-sans my-2">
                       {activeTicket.number}
                     </span>
                     <div className="w-full border-t border-dashed border-[#584400]/25 my-2" />

@@ -556,7 +556,7 @@ useEffect(() => {
           {/* Header & Controls */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-outline-variant/30">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-primary">Terminal Control</h2>
+              <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">Terminal Control</h2>
               {assignedCounter ? (
                 <div className="flex flex-wrap items-center gap-2 mt-3">
                   <span className="inline-flex items-center rounded-full bg-[#FED977] text-[#584400] px-2.5 py-1 text-[12px] font-bold leading-none">
@@ -665,7 +665,7 @@ useEffect(() => {
                     >
                       <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-full -mr-12 -mt-12 blur-2xl" />
                       <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#584400]">Now Serving Customer</span>
-                      <h4 className="text-6xl font-black text-[#0A1F44] tracking-wide font-mono mt-2 mb-4">
+                      <h4 className="text-6xl font-black text-[#0A1F44] tracking-wide font-sans mt-2 mb-4">
                         {servingTicket.ticketNumber}
                       </h4>
                       <p className="font-bold text-primary text-sm mb-1">{servingTicket.customerName}</p>
@@ -739,7 +739,7 @@ useEffect(() => {
                     return (
                       <div key={item.id} className="flex justify-between items-center p-3.5 bg-[#F8F9FA] rounded-2xl border border-outline-variant/35 ring-1 ring-black/[2%]">
                         <div className="flex items-center gap-4">
-                          <div className="w-11 h-11 bg-white border border-outline-variant/35 rounded-xl flex items-center justify-center font-bold text-primary font-mono text-xs shadow-inner">
+                          <div className="w-11 h-11 bg-white border border-outline-variant/35 rounded-xl flex items-center justify-center font-bold text-primary font-sans text-xs shadow-inner">
                             {item.ticketNumber}
                           </div>
                           <div>

@@ -393,7 +393,7 @@ export function AdminLayout({ title, description, children }: CommonContentProps
 
       <main className="md:ml-[250px] flex-grow min-h-screen p-4 pt-[80px] md:p-8 md:pt-[84px] bg-[#F2F2F2]">
         <div className="pb-6 border-b border-outline-variant/30 mb-8">
-          <h2 className="text-3xl font-bold tracking-tight text-primary">{title}</h2>
+          <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">{title}</h2>
           <p className="text-sm text-on-surface-variant font-medium mt-1">{description}</p>
         </div>
         {children}
@@ -1010,7 +1010,7 @@ export function AnalyticsScreen() {
                         }`}
                       >
                         {/* Tooltip bubble */}
-                        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#00081e] text-white text-[10px] px-2.5 py-1 rounded-lg shadow-md pointer-events-none transition-opacity duration-200 opacity-0 group-hover:opacity-100 whitespace-nowrap z-30 font-bold font-mono">
+                        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#00081e] text-white text-[10px] px-2.5 py-1 rounded-lg shadow-md pointer-events-none transition-opacity duration-200 opacity-0 group-hover:opacity-100 whitespace-nowrap z-30 font-bold font-sans">
                           {bar.count} tickets
                         </div>
                       </div>
@@ -1019,7 +1019,7 @@ export function AnalyticsScreen() {
                 })}
               </div>
 
-              <div className="flex justify-between mt-4 text-[10px] text-on-surface-variant font-extrabold border-t border-outline-variant/10 pt-2 font-mono">
+              <div className="flex justify-between mt-4 text-[10px] text-on-surface-variant font-extrabold border-t border-outline-variant/10 pt-2 font-sans">
                 {hourlyBars.map((bar) => (
                   <span key={bar.hour} className="flex-grow text-center">
                     {`${String(bar.hour).padStart(2, '0')}:00`}
@@ -1076,15 +1076,15 @@ export function AnalyticsScreen() {
                 <div className="mt-4 flex justify-between items-center border-t border-white/5 pt-4">
                   <div className="text-center">
                     <span className="block text-[#ffe08f] text-[9px] uppercase tracking-wider font-extrabold">Min</span>
-                    <span className="text-white font-bold text-xs font-mono">{formatMmSsOrDash(trendMin)}</span>
+                    <span className="text-white font-bold text-xs font-sans">{formatMmSsOrDash(trendMin)}</span>
                   </div>
                   <div className="text-center border-x border-white/10 px-8">
                     <span className="block text-[#ffe08f] text-[9px] uppercase tracking-wider font-extrabold">Avg</span>
-                    <span className="text-white font-bold text-xs font-mono">{formatMmSsOrDash(trendAvg)}</span>
+                    <span className="text-white font-bold text-xs font-sans">{formatMmSsOrDash(trendAvg)}</span>
                   </div>
                   <div className="text-center">
                     <span className="block text-[#ffe08f] text-[9px] uppercase tracking-wider font-extrabold">Max</span>
-                    <span className="text-white font-bold text-xs font-mono">{formatMmSsOrDash(trendMax)}</span>
+                    <span className="text-white font-bold text-xs font-sans">{formatMmSsOrDash(trendMax)}</span>
                   </div>
                 </div>
               </div>
@@ -1106,7 +1106,7 @@ export function AnalyticsScreen() {
                   />
                   <div className="absolute inset-4 bg-white rounded-full flex flex-col items-center justify-center text-center">
                     <span className="text-[10px] text-on-surface-variant uppercase font-extrabold tracking-wider">Total</span>
-                    <span className="text-sm font-bold text-primary font-mono">{formatCompact(serviceTotal)}</span>
+                    <span className="text-sm font-bold text-primary font-sans">{formatCompact(serviceTotal)}</span>
                   </div>
                 </div>
 
@@ -1118,7 +1118,7 @@ export function AnalyticsScreen() {
                           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }}></span>
                           <span className="truncate">{s.name}</span>
                         </div>
-                        <span className="font-mono text-primary font-extrabold">{s.percent.toFixed(0)}%</span>
+                        <span className="font-sans text-primary font-extrabold">{s.percent.toFixed(0)}%</span>
                       </div>
                     ))
                   ) : (
@@ -1139,7 +1139,7 @@ export function AnalyticsScreen() {
                     const util = currentCounterUtil.get(counter) ?? 0;
                     return (
                       <div key={counter} className="space-y-1">
-                        <div className="flex justify-between text-xs font-bold font-mono">
+                        <div className="flex justify-between text-xs font-bold font-sans">
                           <span className="text-on-surface-variant font-semibold">{counter}</span>
                           <span className="text-primary font-extrabold">{util.toFixed(1)}%</span>
                         </div>
@@ -1208,7 +1208,7 @@ export function AnalyticsScreen() {
             <div className="overflow-x-auto font-sans">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#0a1f44] text-white font-bold uppercase tracking-wider font-mono">
+                  <tr className="bg-[#0a1f44] text-white font-bold uppercase tracking-wider font-sans">
                     <th className="px-6 py-4">Service Category</th>
                     <th className="px-6 py-4">Tickets Issued</th>
                     <th className="px-6 py-4">Avg Wait</th>
@@ -1224,9 +1224,9 @@ export function AnalyticsScreen() {
                         className={idx % 2 === 0 ? 'hover:bg-surface-container/20 transition-colors bg-white' : 'hover:bg-surface-container/20 transition-colors bg-surface-container/5'}
                       >
                         <td className="px-6 py-4 font-bold text-primary">{row.service}</td>
-                        <td className="px-6 py-4 font-mono font-bold">{row.tickets}</td>
-                        <td className="px-6 py-4 font-mono">{formatMmSsOrDash(row.avgWaitMs)}</td>
-                        <td className="px-6 py-4 font-mono">{formatMmSsOrDash(row.avgServiceMs)}</td>
+                        <td className="px-6 py-4 font-sans font-bold">{row.tickets}</td>
+                        <td className="px-6 py-4 font-sans">{formatMmSsOrDash(row.avgWaitMs)}</td>
+                        <td className="px-6 py-4 font-sans">{formatMmSsOrDash(row.avgServiceMs)}</td>
                         <td className="px-6 py-4">{slaBadge(row.sla)}</td>
                       </tr>
                     ))
@@ -1764,7 +1764,7 @@ export function ReportsScreen() {
               ) : (
                 <table className="w-full text-left text-xs border-collapse font-sans">
                   <thead className="bg-[#00081e] text-white">
-                    <tr className="uppercase tracking-wider text-[10px] font-bold font-mono">
+                    <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                       {result.columns.map(col => (
                         <th key={col} className="px-6 py-4">{col}</th>
                       ))}
@@ -1779,7 +1779,7 @@ export function ReportsScreen() {
                         {row.map((cell, cellIndex) => (
                           <td
                             key={cellIndex}
-                            className={`px-6 py-4 ${cellIndex === 0 ? 'font-bold text-primary' : 'font-mono text-on-surface-variant'}`}
+                            className={`px-6 py-4 ${cellIndex === 0 ? 'font-bold text-primary' : 'font-sans text-on-surface-variant'}`}
                           >
                             {cell}
                           </td>
@@ -2670,7 +2670,7 @@ export function ServiceManagementScreen() {
               ) : (
                 <table className="w-full text-left text-xs border-collapse font-sans">
                   <thead className="bg-[#00081e] text-white">
-                    <tr className="uppercase tracking-wider text-[10px] font-bold font-mono">
+                    <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                       <th className="px-6 py-4">ID</th>
                       <th className="px-6 py-4">Code</th>
                       <th className="px-6 py-4">Service Name</th>
@@ -2685,10 +2685,10 @@ export function ServiceManagementScreen() {
                         key={item.id} 
                         className={`transition-colors hover:bg-slate-50 duration-150 ${index % 2 === 1 ? 'bg-[#f9f9f9]' : 'bg-white'}`}
                       >
-                        <td className="px-6 py-4 font-mono font-bold text-slate-500">
+                        <td className="px-6 py-4 font-sans font-bold text-slate-500">
                           {item.id}
                         </td>
-                        <td className="px-6 py-4 font-mono text-[11px] font-bold text-on-surface-variant">
+                        <td className="px-6 py-4 font-sans text-[11px] font-bold text-on-surface-variant">
                           {item.code || '—'}
                         </td>
                         <td className="px-6 py-4">
@@ -2697,7 +2697,7 @@ export function ServiceManagementScreen() {
                             <span className="text-[10px] text-slate-400 font-bold">{item.description || '—'}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-on-surface-variant font-mono text-[11px] font-bold">
+                        <td className="px-6 py-4 text-on-surface-variant font-sans text-[11px] font-bold">
                           {item.base_wait_minutes !== null ? `${item.base_wait_minutes} mins` : '—'}
                         </td>
                         <td className="px-6 py-4">
@@ -2788,12 +2788,12 @@ export function ServiceManagementScreen() {
                   className="w-full bg-[#f3f3f3] border border-outline-variant/50 rounded-lg px-3 py-2 text-xs font-bold text-primary focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none"
                 />
                 {modalMode === 'create' && serviceSlug(formName) && (
-                  <p className="text-[10px] text-slate-400 font-bold font-mono">
+                  <p className="text-[10px] text-slate-400 font-bold font-sans">
                     ID / Code: {serviceSlug(formName)}
                   </p>
                 )}
                 {modalMode === 'edit' && editingId && (
-                  <p className="text-[10px] text-slate-400 font-bold font-mono">
+                  <p className="text-[10px] text-slate-400 font-bold font-sans">
                     ID: {editingId}
                   </p>
                 )}
@@ -3050,7 +3050,7 @@ export function UserManagementScreen() {
               ) : (
                 <table className="w-full text-left text-xs border-collapse font-sans">
                   <thead className="bg-[#00081e] text-white">
-                    <tr className="uppercase tracking-wider text-[10px] font-bold font-mono">
+                    <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                       <th className="px-6 py-4">User</th>
                       <th className="px-6 py-4">Email</th>
                       <th className="px-6 py-4">Role</th>
@@ -3074,7 +3074,7 @@ export function UserManagementScreen() {
                               <span className="font-extrabold text-xs text-primary block">
                                 {user.full_name || (user.email ? user.email.split('@')[0] : '—')}
                               </span>
-                              <span className="text-[10px] text-slate-400 font-mono">{user.id.slice(0, 8)}...</span>
+                              <span className="text-[10px] text-slate-400 font-sans">{user.id.slice(0, 8)}...</span>
 
                               {user.role === 'staff' && (
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -3109,7 +3109,7 @@ export function UserManagementScreen() {
                         </td>
 
                         {/* Email */}
-                        <td className="px-6 py-4 text-on-surface-variant font-mono text-[11px] font-bold">
+                        <td className="px-6 py-4 text-on-surface-variant font-sans text-[11px] font-bold">
                           {user.email}
                         </td>
 
@@ -3129,7 +3129,7 @@ export function UserManagementScreen() {
                         </td>
 
                         {/* Registered date */}
-                        <td className="px-6 py-4 text-on-surface-variant font-mono text-[11px]">
+                        <td className="px-6 py-4 text-on-surface-variant font-sans text-[11px]">
                           {new Date(user.created_at).toLocaleDateString()}
                         </td>
 
@@ -3172,13 +3172,13 @@ export function UserManagementScreen() {
             <div className="bg-[#0a1f44] text-white p-6 rounded-xl shadow-md flex flex-col justify-between">
               <Users className="w-8 h-8 text-[#fed977]" />
               <div className="mt-4">
-                <h4 className="text-3xl font-black font-mono">{totalActive}</h4>
+                <h4 className="text-3xl font-black font-sans">{totalActive}</h4>
                 <p className="text-[#7687b2] text-[10px] mt-1 font-extrabold uppercase tracking-wider">Total Registered</p>
               </div>
             </div>
 
             <div className="bg-white p-6 rounded-xl border border-outline-variant/30 border-l-4 border-[#755b00] shadow-xs flex flex-col justify-between">
-              <h4 className="text-primary text-2xl font-black font-mono">{adminsAndManagers}</h4>
+              <h4 className="text-primary text-2xl font-black font-sans">{adminsAndManagers}</h4>
               <p className="text-on-surface-variant text-[10px] mt-1 font-extrabold uppercase tracking-wider">Admins & Managers</p>
               <div className="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                 <div className="bg-[#fed977] h-full rounded-full" style={{ width: `${users.length > 0 ? (adminsAndManagers / users.length) * 100 : 0}%` }} />
@@ -3186,7 +3186,7 @@ export function UserManagementScreen() {
             </div>
 
             <div className="bg-white p-6 rounded-xl border border-outline-variant/30 border-l-4 border-slate-700 shadow-xs flex flex-col justify-between">
-              <h4 className="text-primary text-2xl font-black font-mono">{staffCount}</h4>
+              <h4 className="text-primary text-2xl font-black font-sans">{staffCount}</h4>
               <p className="text-on-surface-variant text-[10px] mt-1 font-extrabold uppercase tracking-wider">Staff Members</p>
               <div className="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                 <div className="bg-slate-700 h-full rounded-full" style={{ width: `${users.length > 0 ? (staffCount / users.length) * 100 : 0}%` }} />
@@ -3194,7 +3194,7 @@ export function UserManagementScreen() {
             </div>
 
             <div className="bg-white p-6 rounded-xl border border-outline-variant/30 border-l-4 border-emerald-500 shadow-xs flex flex-col justify-between">
-              <h4 className="text-primary text-2xl font-black font-mono">{customerCount}</h4>
+              <h4 className="text-primary text-2xl font-black font-sans">{customerCount}</h4>
               <p className="text-on-surface-variant text-[10px] mt-1 font-extrabold uppercase tracking-wider">Customers</p>
               <div className="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
                 <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${users.length > 0 ? (customerCount / users.length) * 100 : 0}%` }} />
@@ -3510,7 +3510,7 @@ export function WaitTimePredictionScreen() {
                     </div>
                   ) : (
                     <>
-                      <h2 className="text-[64px] font-extrabold text-[#00081e] leading-tight mb-2 font-mono">
+                      <h2 className="text-[64px] font-extrabold text-[#00081e] leading-tight mb-2 font-sans">
                         {finalWaitTime} <span className="text-2xl font-medium text-[#44464e] font-sans">minutes</span>
                       </h2>
                       {/* Device-alert opt-in — customers with an active ticket only */}
@@ -3546,7 +3546,7 @@ export function WaitTimePredictionScreen() {
                             </div>
                           ) : (
                             <div className="w-full max-w-md mb-8 text-center">
-                              <p className="text-5xl sm:text-6xl font-extrabold text-primary font-mono tracking-tight leading-none">
+                              <p className="text-5xl sm:text-6xl font-extrabold text-primary font-sans tracking-tight leading-none">
                                 {deadline === null ? '--:--' : formatClock(remainingSeconds)}
                               </p>
                               <p className="text-xs text-on-surface-variant font-semibold uppercase tracking-wider mt-3">
@@ -4029,22 +4029,22 @@ export function SystemDataScreen() {
             
             <div className="bg-white p-5 rounded-lg border border-outline-variant/30 text-center shadow-xs">
               <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mb-1">Average Wait</p>
-              <p className="text-xl font-extrabold text-primary font-mono tracking-tight">12.4m</p>
+              <p className="text-xl font-extrabold text-primary font-sans tracking-tight">12.4m</p>
             </div>
 
             <div className="bg-white p-5 rounded-lg border border-outline-variant/30 text-center shadow-xs">
               <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mb-1">Active Counters</p>
-              <p className="text-xl font-extrabold text-primary font-mono tracking-tight">08/12</p>
+              <p className="text-xl font-extrabold text-primary font-sans tracking-tight">08/12</p>
             </div>
 
             <div className="bg-white p-5 rounded-lg border border-outline-variant/30 text-center shadow-xs">
               <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mb-1">Today's Traffic</p>
-              <p className="text-xl font-extrabold text-primary font-mono tracking-tight">1,204</p>
+              <p className="text-xl font-extrabold text-primary font-sans tracking-tight">1,204</p>
             </div>
 
             <div className="bg-white p-5 rounded-lg border border-outline-variant/30 text-center shadow-xs">
               <p className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest mb-1">Peak Hour</p>
-              <p className="text-xl font-extrabold text-primary font-mono tracking-tight">11:30</p>
+              <p className="text-xl font-extrabold text-primary font-sans tracking-tight">11:30</p>
             </div>
 
           </div>
@@ -4250,7 +4250,7 @@ export function SystemIntegrationScreen() {
                       value={apiKey}
                       onChange={(e) => setApiKey(e.target.value)}
                       placeholder="Auth security tokens..."
-                      className="w-full bg-[#f3f3f3] border border-outline-variant/50 rounded-lg pl-3.5 pr-12 py-2.5 text-xs font-mono font-bold text-primary focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none transition-all"
+                      className="w-full bg-[#f3f3f3] border border-outline-variant/50 rounded-lg pl-3.5 pr-12 py-2.5 text-xs font-sans font-bold text-primary focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none transition-all"
                     />
                     <button 
                       type="button"
@@ -4324,17 +4324,17 @@ export function SystemIntegrationScreen() {
               
               <div className="p-4 bg-[#f3f3f3] rounded-xl border border-outline-variant/20 flex flex-col justify-center">
                 <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Last Synchronized</span>
-                <span className="font-extrabold text-xs text-primary mt-1.5 font-mono">Today, 14:42:05</span>
+                <span className="font-extrabold text-xs text-primary mt-1.5 font-sans">Today, 14:42:05</span>
               </div>
 
               <div className="p-4 bg-[#f3f3f3] rounded-xl border border-outline-variant/20 flex flex-col justify-center">
                 <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Total Record Count</span>
-                <span className="font-extrabold text-xs text-primary mt-1.5 font-mono">1,248,592 rows</span>
+                <span className="font-extrabold text-xs text-primary mt-1.5 font-sans">1,248,592 rows</span>
               </div>
 
               <div className="p-4 bg-[#f3f3f3] rounded-xl border border-outline-variant/20 flex flex-col justify-center">
                 <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Sync Frequency</span>
-                <span className="font-extrabold text-xs text-primary mt-1.5 font-mono">Real-time Push/Pull</span>
+                <span className="font-extrabold text-xs text-primary mt-1.5 font-sans">Real-time Push/Pull</span>
               </div>
 
             </div>
@@ -4368,12 +4368,12 @@ export function SystemIntegrationScreen() {
 
                 <div>
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Test MAE</span>
-                  <p className="font-extrabold text-xs text-primary mt-1 font-mono">1.33 min</p>
+                  <p className="font-extrabold text-xs text-primary mt-1 font-sans">1.33 min</p>
                 </div>
 
                 <div>
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Test RMSE / R2</span>
-                  <p className="font-extrabold text-xs text-primary mt-1 font-mono">2.66 min / 0.95</p>
+                  <p className="font-extrabold text-xs text-primary mt-1 font-sans">2.66 min / 0.95</p>
                 </div>
 
                 <div className="flex flex-col justify-center items-center md:items-start">
@@ -4405,7 +4405,7 @@ export function SystemIntegrationScreen() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse font-sans">
                 <thead className="bg-[#00081e] text-white">
-                  <tr className="uppercase tracking-wider text-[10px] font-bold font-mono">
+                  <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                     <th className="px-6 py-4">Timestamp</th>
                     <th className="px-6 py-4">Event Source</th>
                     <th className="px-6 py-4">Action</th>
@@ -4419,7 +4419,7 @@ export function SystemIntegrationScreen() {
                       key={index}
                       className={`transition-colors hover:bg-slate-50 duration-150 ${index % 2 === 1 ? 'bg-[#f9f9f9]' : 'bg-white'}`}
                     >
-                      <td className="px-6 py-4 font-mono font-bold text-slate-500 text-[11px]">
+                      <td className="px-6 py-4 font-sans font-bold text-slate-500 text-[11px]">
                         {item.timestamp}
                       </td>
                       <td className="px-6 py-4 text-primary font-extrabold">
@@ -4437,7 +4437,7 @@ export function SystemIntegrationScreen() {
                           {item.status}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right font-mono font-extrabold text-[11px] text-slate-500">
+                      <td className="px-6 py-4 text-right font-sans font-extrabold text-[11px] text-slate-500">
                         {item.latency}
                       </td>
                     </tr>

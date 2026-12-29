@@ -388,7 +388,7 @@ export default function QueueRegistration() {
                             </span>
                           )}
                           {item.code && (
-                            <span className="text-lg font-bold text-secondary font-mono">{item.code} Queue</span>
+                            <span className="text-lg font-bold text-secondary font-sans">{item.code} Queue</span>
                           )}
                         </div>
                         <div>

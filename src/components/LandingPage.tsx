@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Landmark,
@@ -59,18 +59,6 @@ const HOW_IT_WORKS_STEPS: StepItem[] = [
 ];
 
 export default function LandingPage() {
-  useEffect(() => {
-    const id = 'smartq-landing-fonts';
-    if (!document.getElementById(id)) {
-      const link = document.createElement('link');
-      link.id = id;
-      link.rel = 'stylesheet';
-      link.href =
-        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap';
-      document.head.appendChild(link);
-    }
-  }, []);
-
   const handleScrollToTop = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -90,7 +78,7 @@ export default function LandingPage() {
   return (
     <div
       id="top"
-      className="min-h-screen flex flex-col bg-[#F9F9F9] text-[#1A1C1C] font-['Inter',sans-serif] antialiased overflow-x-clip"
+      className="min-h-screen flex flex-col bg-[#F9F9F9] text-[#1A1C1C] font-sans antialiased overflow-x-clip"
     >
       {/* Navigation Bar */}
       <header className="sticky top-0 z-30 bg-[#0A1F44] border-b-2 border-[#FED977]">
@@ -98,7 +86,7 @@ export default function LandingPage() {
           <a
             href="#top"
             onClick={handleScrollToTop}
-            className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-['Poppins',sans-serif] font-bold text-[18px] tracking-tight whitespace-nowrap shrink-0 rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+            className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-sans font-bold text-[18px] tracking-tight whitespace-nowrap shrink-0 rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
           >
             <Landmark className="w-5 h-5 text-[#FED977] shrink-0" aria-hidden={true} />
             <span>SmartQ Banking</span>
@@ -106,7 +94,7 @@ export default function LandingPage() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-6 sm:gap-8 font-['Inter',sans-serif] text-[15px] font-medium text-[#DCE2EE]"
+            className="flex items-center gap-6 sm:gap-8 font-sans text-[15px] font-medium text-[#DCE2EE]"
           >
             <a
               href="#features"
@@ -140,26 +128,26 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               {/* Left Column */}
               <div className="lg:col-span-6 text-left">
-                <h1 className="font-['Poppins',sans-serif] text-[32px] sm:text-[42px] lg:text-[48px] font-bold leading-[1.15] tracking-tight text-[#FFFFFF] text-balance">
+                <h1 className="font-serif text-[32px] sm:text-[42px] lg:text-[48px] font-semibold leading-[1.15] text-[#FFFFFF] text-balance">
                   Join the bank queue{' '}
                   <span className="text-[#FED977]">online</span>
                 </h1>
 
-                <p className="mt-5 font-['Inter',sans-serif] text-[16px] sm:text-[18px] leading-[1.6] text-[#DCE2EE] max-w-lg">
+                <p className="mt-5 font-sans text-[16px] sm:text-[18px] leading-[1.6] text-[#DCE2EE] max-w-lg">
                   Choose your service, get a digital ticket and follow your queue in real time.
                 </p>
 
                 <div className="mt-8 flex flex-row flex-wrap items-center gap-4">
                   <Link
                     to="/login"
-                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[8px] bg-[#FED977] text-[#584400] hover:bg-[#F5CE62] font-['Poppins',sans-serif] font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[8px] bg-[#FED977] text-[#584400] hover:bg-[#F5CE62] font-sans font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
                   >
                     Login
                   </Link>
 
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[8px] bg-transparent border border-[#FED977] text-[#FED977] hover:bg-[#132C5C] font-['Poppins',sans-serif] font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[8px] bg-transparent border border-[#FED977] text-[#FED977] hover:bg-[#132C5C] font-sans font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
                   >
                     Create account
                   </Link>
@@ -183,7 +171,7 @@ export default function LandingPage() {
         {/* Features Section */}
         <section id="features" className="bg-[#FFFFFF] py-16 sm:py-20 lg:py-24 scroll-mt-16">
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
-            <h2 className="font-['Poppins',sans-serif] text-[26px] sm:text-[32px] font-bold text-[#0A1F44] leading-[1.2] tracking-tight text-left">
+            <h2 className="font-serif text-[26px] sm:text-[32px] font-semibold text-[#0A1F44] leading-[1.2] text-left">
               Features
             </h2>
 
@@ -202,10 +190,10 @@ export default function LandingPage() {
                         aria-hidden={true}
                       />
                     </div>
-                    <h3 className="mt-4 font-['Poppins',sans-serif] text-[18px] font-bold text-[#0A1F44] leading-snug">
+                    <h3 className="mt-4 font-sans text-[18px] font-bold text-[#0A1F44] leading-snug">
                       {feature.title}
                     </h3>
-                    <p className="mt-2 font-['Inter',sans-serif] text-[15px] text-[#44464E] leading-[1.6]">
+                    <p className="mt-2 font-sans text-[15px] text-[#44464E] leading-[1.6]">
                       {feature.description}
                     </p>
                   </div>
@@ -221,7 +209,7 @@ export default function LandingPage() {
           className="bg-[#F9F9F9] py-16 sm:py-20 lg:py-24 scroll-mt-16"
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
-            <h2 className="font-['Poppins',sans-serif] text-[26px] sm:text-[32px] font-bold text-[#0A1F44] leading-[1.2] tracking-tight text-left">
+            <h2 className="font-serif text-[26px] sm:text-[32px] font-semibold text-[#0A1F44] leading-[1.2] text-left">
               Guideline
             </h2>
 
@@ -231,10 +219,10 @@ export default function LandingPage() {
                   key={step.number}
                   className="bg-[#0A1F44] border border-[#00081E] rounded-[8px] p-6 text-left flex flex-col"
                 >
-                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#FED977] text-[#584400] font-['Poppins',sans-serif] text-[15px] font-bold tabular-nums shrink-0">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#FED977] text-[#584400] font-sans text-[15px] font-bold tabular-nums shrink-0">
                     {step.number}
                   </span>
-                  <p className="mt-4 font-['Inter',sans-serif] text-[16px] text-[#FFFFFF] leading-[1.6]">
+                  <p className="mt-4 font-sans text-[16px] text-[#FFFFFF] leading-[1.6]">
                     {step.text}
                   </p>
                 </li>
@@ -248,16 +236,16 @@ export default function LandingPage() {
       <footer id="contact" className="bg-[#0A1F44] text-[#FFFFFF] scroll-mt-16">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-7 sm:py-8">
           <div className="flex flex-col text-left">
-            <div className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-['Poppins',sans-serif] font-bold text-[18px]">
+            <div className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-sans font-bold text-[18px]">
               <Landmark className="w-5 h-5 text-[#FED977] shrink-0" aria-hidden={true} />
               <span>SmartQ Banking</span>
             </div>
-            <p className="mt-2 font-['Inter',sans-serif] text-[15px] text-[#DCE2EE] leading-[1.6] max-w-md">
+            <p className="mt-2 font-sans text-[15px] text-[#DCE2EE] leading-[1.6] max-w-md">
               For queue enquiries or assistance, please speak with a staff member at your branch counter.
             </p>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#1E3663] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-['Inter',sans-serif] text-[13px] text-[#B8C2D6] text-left">
+          <div className="mt-5 pt-4 border-t border-[#1E3663] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans text-[13px] text-[#B8C2D6] text-left">
             <p>© 2026 SmartQ Banking. All rights reserved.</p>
           </div>
         </div>

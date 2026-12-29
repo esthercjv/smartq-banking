@@ -157,7 +157,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
         {/* Top bar */}
         <div className="flex justify-between items-center pb-6 border-b border-outline-variant/30 mb-8">
           <div>
-            <h1 className="text-page-title font-bold text-primary">Queue Control Center</h1>
+            <h1 className="text-page-title font-serif font-semibold leading-tight text-primary">Queue Control Center</h1>
             <p className="text-sm text-on-surface-variant font-medium">Manage and call customers at Counter 3 (Teller Operations)</p>
           </div>
           <div className="bg-white px-4 py-2 rounded-xl border border-outline-variant/30 shadow-sm flex items-center gap-3">
@@ -228,7 +228,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                       <span className="text-[10px] text-outline uppercase font-extrabold tracking-wider bg-white px-2.5 py-1 rounded-full border border-outline-variant/30">
                         {servingTicket.serviceType}
                       </span>
-                      <h3 className="text-white bg-primary-container px-6 py-4 rounded-xl text-3xl font-mono font-extrabold my-3 w-fit tracking-wider shadow-inner">
+                      <h3 className="text-white bg-primary-container px-6 py-4 rounded-xl text-3xl font-sans font-extrabold my-3 w-fit tracking-wider shadow-inner">
                         {servingTicket.ticketNumber}
                       </h3>
                       <div className="space-y-0.5">
@@ -305,7 +305,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold text-primary bg-secondary-container px-2 py-0.5 rounded-lg border border-outline-variant/30">
+                          <span className="text-xs font-sans font-bold text-primary bg-secondary-container px-2 py-0.5 rounded-lg border border-outline-variant/30">
                             {item.ticketNumber}
                           </span>
                           <span className="text-[10px] text-outline font-semibold">{item.arrivalTime}</span>

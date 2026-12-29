@@ -390,7 +390,7 @@ export default function MyProfile() {
           className="max-w-[650px] mx-auto bg-white rounded-3xl p-8 border border-outline-variant/40 shadow-sm"
         >
           <div className="border-b border-outline-variant/30 pb-4 mb-6">
-            <h2 className="text-2xl font-bold tracking-tight text-primary">Personal Account Profile</h2>
+            <h2 className="font-serif text-2xl font-semibold leading-tight text-primary">Personal Account Profile</h2>
             <p className="text-xs text-on-surface-variant font-medium mt-0.5">Manage details and default security parameters.</p>
           </div>
 

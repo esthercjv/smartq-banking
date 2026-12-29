@@ -494,7 +494,7 @@ export default function AdminDashboard() {
       <main className="ml-[250px] mt-[60px] p-8 flex-grow">
         <header className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-primary">{pageTitle}</h1>
+            <h1 className="font-serif text-2xl font-semibold leading-tight text-primary">{pageTitle}</h1>
             <p className="text-xs text-on-surface-variant font-semibold mt-0.5">
               Live overview · refreshes every 15 seconds
             </p>
@@ -580,7 +580,7 @@ export default function AdminDashboard() {
                           );
                         })}
                       </div>
-                      <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-mono">
+                      <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-sans">
                         {hourly.map(bar => (
                           <span key={bar.label}>{bar.label}</span>
                         ))}
@@ -629,7 +629,7 @@ export default function AdminDashboard() {
                           ))}
                         </svg>
                       </div>
-                      <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-mono">
+                      <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-sans">
                         {trendPoints.map((p, i) => (
                           <span key={`${p.label}-lbl-${i}`}>{p.label} {formatDuration(p.avgMs)}</span>
                         ))}
@@ -654,7 +654,7 @@ export default function AdminDashboard() {
                     ) : (
                       <table className="w-full text-left">
                         <thead className="bg-[#00081e] text-white">
-                          <tr className="text-[10px] uppercase font-mono font-bold tracking-wider">
+                          <tr className="text-[10px] uppercase font-sans font-bold tracking-wider">
                             <th className="p-4">Ticket ID</th>
                             <th className="p-4">Service</th>
                             <th className="p-4">Status</th>
@@ -667,15 +667,15 @@ export default function AdminDashboard() {
                             const style = STATUS_STYLES[r.status] ?? { label: r.status, cls: 'bg-slate-100 text-slate-600 border border-slate-200' };
                             return (
                               <tr key={`${r.ticket_number}-${i}`} className="hover:bg-slate-50 transition-colors">
-                                <td className="p-4 font-mono font-bold text-primary">{r.ticket_number || '—'}</td>
+                                <td className="p-4 font-sans font-bold text-primary">{r.ticket_number || '—'}</td>
                                 <td className="p-4 text-primary">{r.service_name || '—'}</td>
                                 <td className="p-4">
                                   <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase ${style.cls}`}>
                                     {style.label}
                                   </span>
                                 </td>
-                                <td className="p-4 font-mono">{r.counter_id || '—'}</td>
-                                <td className="p-4 font-mono">{r.issued_time || '—'}</td>
+                                <td className="p-4 font-sans">{r.counter_id || '—'}</td>
+                                <td className="p-4 font-sans">{r.issued_time || '—'}</td>
                               </tr>
                             );
                           })}
@@ -733,7 +733,7 @@ export default function AdminDashboard() {
                             <div className="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
                               <div className="h-full bg-[#0A1F44] rounded-full" style={{ width: `${(r.count / roleMax) * 100}%` }} />
                             </div>
-                            <span className="font-mono text-primary w-8 text-right">{r.count}</span>
+                            <span className="font-sans text-primary w-8 text-right">{r.count}</span>
                           </div>
                         </li>
                       ))}
@@ -791,7 +791,7 @@ export default function AdminDashboard() {
                     ) : (
                       <table className="w-full text-left">
                         <thead className="bg-[#00081e] text-white">
-                          <tr className="text-[10px] uppercase font-mono font-bold tracking-wider">
+                          <tr className="text-[10px] uppercase font-sans font-bold tracking-wider">
                             <th className="p-4">User</th>
                             <th className="p-4">Role</th>
                           </tr>

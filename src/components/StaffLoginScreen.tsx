@@ -116,7 +116,7 @@ if (userRole === 'staff') {
       <div className="w-full bg-surface-container-lowest rounded-2xl p-8 sm:p-10 shadow-[0px_10px_40px_rgba(0,0,0,0.4)] border-2 border-[#fed977]/30 relative overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#fed977] via-[#e5c158] to-[#fed977]" />
 
-        <h2 className="text-[24px] font-semibold text-primary mb-1 text-center">Staff Access</h2>
+        <h2 className="font-serif text-[24px] font-semibold leading-tight text-primary mb-1 text-center">Staff Access</h2>
         <p className="text-[13px] text-on-surface-variant mb-6 text-center">Enter your employee credentials</p>
 
         <form className="space-y-5" onSubmit={handleSubmit}>

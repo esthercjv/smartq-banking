@@ -619,7 +619,7 @@ const handleLogout = async () => {
 
       {/* 2. Top Navigation Bar */}
       <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-white border-b border-[#c5c6cf] flex justify-between items-center px-4 md:px-8 z-40">
-        <h2 className="text-[#00081e] font-semibold text-lg tracking-tight flex items-center gap-2">
+        <h2 className="text-[#00081e] font-serif font-semibold text-xl leading-tight flex items-center gap-2">
           <Activity className="w-5 h-5 text-[#755b00]" /> Queue Status Monitor
         </h2>
         
@@ -670,7 +670,7 @@ const handleLogout = async () => {
                   Live Queue Status
                 </span>
               </div>
-              <h3 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-mono">
+              <h3 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-sans">
                 NOW SERVING {nowServing || '—'}
               </h3>
               <p className="text-[#7687b2] font-medium text-sm pt-1">
@@ -784,7 +784,7 @@ const handleLogout = async () => {
                                   : index % 2 === 1 ? 'bg-[#f3f3f3] hover:bg-neutral-200/50' : 'bg-white hover:bg-neutral-50'
                             }`}
                           >
-                            <td className="px-6 py-4 font-extrabold text-[#00081e] font-mono">
+                            <td className="px-6 py-4 font-extrabold text-[#00081e] font-sans">
                               {item.ticket_number}
                               {isCustomerView && isOwnTicket(item) && (
                                 <span className="ml-2 align-middle text-[9px] font-bold bg-[#fed977] text-[#584400] px-2 py-0.5 rounded-full">
@@ -797,7 +797,7 @@ const handleLogout = async () => {
                                 ? item.service_name
                                 : <span className="text-outline italic">Hidden for privacy</span>}
                             </td>
-                            <td className="px-6 py-4 text-center font-semibold text-[#44464e] font-mono text-xs">
+                            <td className="px-6 py-4 text-center font-semibold text-[#44464e] font-sans text-xs">
                               {item.estimated_wait !== null && item.estimated_wait !== undefined ? `${item.estimated_wait} min` : '—'}
                             </td>
                             <td className="px-6 py-4 text-center">
@@ -853,7 +853,7 @@ const handleLogout = async () => {
                       key={counter.key}
                       className="p-4 rounded-[10px] shadow-sm flex items-center gap-4 bg-white border border-[#c5c6cf] transition-transform active:scale-[0.98]"
                     >
-                      <div className="w-12 h-12 rounded-lg flex flex-col items-center justify-center font-mono bg-[#00081e] text-white">
+                      <div className="w-12 h-12 rounded-lg flex flex-col items-center justify-center font-sans bg-[#00081e] text-white">
                         <span className="text-[9px] font-bold leading-none">C</span>
                         <span className="text-sm font-extrabold leading-none mt-1">{counter.label.slice(0, 2)}</span>
                       </div>

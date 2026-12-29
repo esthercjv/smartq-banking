@@ -144,7 +144,7 @@ function AuthLayout({ children, isStaff }: AuthLayoutProps) {
           {isStaff ? (
             <>
               <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-4xl font-extrabold text-white leading-tight">
+                <h1 className="text-4xl font-serif font-semibold text-white leading-tight">
                   Staff Portal
                 </h1>
                 <div className="w-10 h-10 bg-secondary-container rounded-xl flex items-center justify-center shadow-lg shrink-0">
@@ -157,7 +157,7 @@ function AuthLayout({ children, isStaff }: AuthLayoutProps) {
             </>
           ) : (
             <>
-              <h1 className="text-4xl font-extrabold text-white leading-tight mb-5">
+              <h1 className="text-4xl font-serif font-semibold text-white leading-tight mb-5">
                 Bank <br />
                 <span className="text-secondary-container">Queue Management</span>
               </h1>
