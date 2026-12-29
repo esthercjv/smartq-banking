@@ -86,7 +86,7 @@ export default function LandingPage() {
           <a
             href="#top"
             onClick={handleScrollToTop}
-            className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-sans font-bold text-[18px] tracking-tight whitespace-nowrap shrink-0 rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+            className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-sans font-bold text-[18px] tracking-tight whitespace-nowrap shrink-0 rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
           >
             <Landmark className="w-5 h-5 text-[#FED977] shrink-0" aria-hidden={true} />
             <span>SmartQ Banking</span>
@@ -99,21 +99,21 @@ export default function LandingPage() {
             <a
               href="#features"
               onClick={(e) => handleSectionScroll(e, 'features')}
-              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-[8px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
             >
               Features
             </a>
             <a
               href="#how-it-works"
               onClick={(e) => handleSectionScroll(e, 'how-it-works')}
-              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-[8px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
             >
               Guideline
             </a>
             <a
               href="#contact"
               onClick={(e) => handleSectionScroll(e, 'contact')}
-              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-[8px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
             >
               Contact
             </a>
@@ -140,14 +140,14 @@ export default function LandingPage() {
                 <div className="mt-8 flex flex-row flex-wrap items-center gap-4">
                   <Link
                     to="/login"
-                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[8px] bg-[#FED977] text-[#584400] hover:bg-[#F5CE62] font-sans font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-none bg-[#FED977] text-[#584400] hover:bg-[#F5CE62] font-sans font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
                   >
                     Login
                   </Link>
 
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-[8px] bg-transparent border border-[#FED977] text-[#FED977] hover:bg-[#132C5C] font-sans font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+                    className="inline-flex items-center justify-center min-h-[48px] px-7 py-3 rounded-none bg-transparent border border-[#FED977] text-[#FED977] hover:bg-[#132C5C] font-sans font-semibold text-[15px] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
                   >
                     Create account
                   </Link>
@@ -156,7 +156,7 @@ export default function LandingPage() {
 
               {/* Right Column: Hero Photo */}
               <div className="lg:col-span-6 w-full">
-                <div className="w-full aspect-[4/3] rounded-[8px] overflow-hidden shadow-lg border-2 border-[#FED977] bg-[#00081E]">
+                <div className="w-full aspect-[4/3] rounded-none overflow-hidden shadow-lg border-2 border-[#FED977] bg-[#00081E]">
                   <img
                     src="/pexels-fauxels-3183167.jpg"
                     alt="People waiting and using their phones"
@@ -182,9 +182,9 @@ export default function LandingPage() {
                 return (
                   <div
                     key={feature.title}
-                    className="bg-[#FFFFFF] border border-[#C5C6CF] rounded-[8px] p-6 text-left flex flex-col"
+                    className="bg-[#FFFFFF] border border-[#C5C6CF] rounded-none p-6 text-left flex flex-col"
                   >
-                    <div className="inline-flex items-center justify-center w-11 h-11 rounded-[8px] bg-[#0A1F44] shrink-0">
+                    <div className="inline-flex items-center justify-center w-11 h-11 rounded-none bg-[#0A1F44] shrink-0">
                       <IconComponent
                         className="w-6 h-6 text-[#FED977] stroke-[1.75]"
                         aria-hidden={true}
@@ -217,9 +217,9 @@ export default function LandingPage() {
               {HOW_IT_WORKS_STEPS.map((step) => (
                 <li
                   key={step.number}
-                  className="bg-[#0A1F44] border border-[#00081E] rounded-[8px] p-6 text-left flex flex-col"
+                  className="bg-[#0A1F44] border border-[#00081E] rounded-none p-6 text-left flex flex-col"
                 >
-                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-[#FED977] text-[#584400] font-sans text-[15px] font-bold tabular-nums shrink-0">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-none bg-[#FED977] text-[#584400] font-sans text-[15px] font-bold tabular-nums shrink-0">
                     {step.number}
                   </span>
                   <p className="mt-4 font-sans text-[16px] text-[#FFFFFF] leading-[1.6]">

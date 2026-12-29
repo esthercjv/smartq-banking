@@ -725,27 +725,27 @@ export function AnalyticsScreen() {
   const slaBadge = (sla: string) => {
     if (sla === 'EXCELLENT') {
       return (
-        <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full font-bold uppercase tracking-wider text-[9px] border border-green-300">
+        <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-none font-bold uppercase tracking-wider text-[9px] border border-green-300">
           Excellent
         </span>
       );
     }
     if (sla === 'HEALTHY') {
       return (
-        <span className="px-2.5 py-1 bg-green-50 text-green-700 rounded-full font-bold uppercase tracking-wider text-[9px] border border-green-200">
+        <span className="px-2.5 py-1 bg-green-50 text-green-700 rounded-none font-bold uppercase tracking-wider text-[9px] border border-green-200">
           Healthy
         </span>
       );
     }
     if (sla === 'ATTENTION') {
       return (
-        <span className="px-2.5 py-1 bg-red-50 text-red-700 rounded-full font-bold uppercase tracking-wider text-[9px] border border-red-200">
+        <span className="px-2.5 py-1 bg-red-50 text-red-700 rounded-none font-bold uppercase tracking-wider text-[9px] border border-red-200">
           Attention
         </span>
       );
     }
     return (
-      <span className="px-2.5 py-1 bg-surface-container text-outline rounded-full font-bold uppercase tracking-wider text-[9px] border border-outline-variant/40">
+      <span className="px-2.5 py-1 bg-surface-container text-outline rounded-none font-bold uppercase tracking-wider text-[9px] border border-outline-variant/40">
         No Data
       </span>
     );
@@ -940,7 +940,7 @@ export function AnalyticsScreen() {
                   <h3 className="text-base font-extrabold text-primary">Hourly Customer Volume</h3>
                   <p className="text-xs text-on-surface-variant mt-0.5 font-medium">Tickets issued by hour</p>
                 </div>
-                <span className="text-[10px] tracking-wider uppercase bg-[#fed977]/30 text-[#755b00] px-3 py-1 rounded-full font-extrabold">Live Data</span>
+                <span className="text-[10px] tracking-wider uppercase bg-[#fed977]/30 text-[#755b00] px-3 py-1 rounded-none font-extrabold">Live Data</span>
               </div>
 
               <div className="h-[220px] flex items-end justify-between gap-1.5 px-2 relative pt-6">
@@ -957,7 +957,7 @@ export function AnalyticsScreen() {
                       {/* Bar fill */}
                       <div 
                         style={{ height: percentHeight }}
-                        className={`w-full rounded-t-[4px] transition-all duration-500 relative ${
+                        className={`w-full rounded-none transition-all duration-500 relative ${
                           isPeak 
                             ? 'bg-[#755b00] hover:bg-[#fed977]' 
                             : 'bg-outline-variant/50 hover:bg-[#755b00]'
@@ -1097,8 +1097,8 @@ export function AnalyticsScreen() {
                           <span className="text-on-surface-variant font-semibold">{counter}</span>
                           <span className="text-primary font-extrabold">{util.toFixed(1)}%</span>
                         </div>
-                        <div className="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                          <div className="h-full bg-secondary rounded-full transition-all duration-500" style={{ width: `${util}%` }} />
+                        <div className="h-2 w-full bg-surface-container rounded-none overflow-hidden">
+                          <div className="h-full bg-secondary rounded-none transition-all duration-500" style={{ width: `${util}%` }} />
                         </div>
                       </div>
                     );
@@ -1114,7 +1114,7 @@ export function AnalyticsScreen() {
           <div className="mb-8 text-on-surface">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-extrabold text-primary">Prediction Accuracy</h3>
-              <span className="text-[10px] tracking-wider uppercase bg-[#fed977]/30 text-[#755b00] px-3 py-1 rounded-full font-extrabold">
+              <span className="text-[10px] tracking-wider uppercase bg-[#fed977]/30 text-[#755b00] px-3 py-1 rounded-none font-extrabold">
                 Selected period
               </span>
             </div>
@@ -1650,7 +1650,7 @@ export function ReportsScreen() {
                       <motion.span 
                         animate={{ rotate: 360 }}
                         transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                        className="w-4 h-4 border-2 border-[#241a00] border-t-transparent rounded-full"
+                        className="w-4 h-4 border-2 border-[#241a00] border-t-transparent rounded-none"
                       />
                       <span>Processing...</span>
                     </>
@@ -2015,7 +2015,7 @@ export function CounterManagementScreen() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search counters or staff..."
-                className="pl-9 pr-4 py-2 bg-white border border-outline-variant/60 rounded-full text-xs font-semibold text-primary w-full focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none transition-all placeholder:text-slate-400 shadow-sm"
+                className="pl-9 pr-4 py-2 bg-white border border-outline-variant/60 rounded-none text-xs font-semibold text-primary w-full focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none transition-all placeholder:text-slate-400 shadow-sm"
               />
             </div>
 
@@ -2055,7 +2055,7 @@ export function CounterManagementScreen() {
                   }`}
                 >
                   <div className="flex justify-end items-start mb-4">
-                    <span className={`px-2.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider border ${
+                    <span className={`px-2.5 py-1 rounded-none text-[9px] font-extrabold uppercase tracking-wider border ${
                       counter.status === 'active' 
                         ? 'bg-green-50 text-green-700 border-green-200' 
                         : 'bg-slate-100 text-slate-500 border-slate-200'
@@ -2083,7 +2083,7 @@ export function CounterManagementScreen() {
                           {counter.services.slice(0, 3).map((srv, idx) => (
                             <span 
                               key={idx} 
-                              className="border border-[#C5C6CF] text-[#44464E] px-2 py-0.5 rounded text-[12px] font-semibold leading-none"
+                              className="border border-[#C5C6CF] text-[#44464E] px-2 py-0.5 rounded-none text-[12px] font-semibold leading-none"
                             >
                               {srv}
                             </span>
@@ -2567,7 +2567,7 @@ export function ServiceManagementScreen() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search services..."
-                  className="pl-9 pr-4 py-2 bg-[#f3f3f3] border border-outline-variant/60 rounded-full text-xs font-semibold text-primary w-full focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none transition-all placeholder:text-slate-400"
+                  className="pl-9 pr-4 py-2 bg-[#f3f3f3] border border-outline-variant/60 rounded-none text-xs font-semibold text-primary w-full focus:border-[#755b00] focus:ring-1 focus:ring-[#755b00]/30 outline-none transition-all placeholder:text-slate-400"
                 />
               </div>
             </div>
@@ -2998,7 +2998,7 @@ export function UserManagementScreen() {
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                                   {staffCounters[user.id] ? (
                                     <>
-                                      <span className="inline-flex items-center rounded-full bg-[#FED977] text-[#584400] px-2 py-0.5 text-[12px] font-bold leading-none">
+                                      <span className="inline-flex items-center rounded-none bg-[#FED977] text-[#584400] px-2 py-0.5 text-[12px] font-bold leading-none">
                                         {/^counter\b/i.test(staffCounters[user.id].name)
                                           ? staffCounters[user.id].name
                                           : `Counter ${staffCounters[user.id].name}`}
@@ -3006,7 +3006,7 @@ export function UserManagementScreen() {
                                       {staffCounters[user.id].services.slice(0, 3).map((srv, idx) => (
                                         <span
                                           key={idx}
-                                          className="inline-flex items-center rounded border border-[#C5C6CF] text-[#44464E] px-2 py-0.5 text-[12px] font-semibold leading-none"
+                                          className="inline-flex items-center rounded-none border border-[#C5C6CF] text-[#44464E] px-2 py-0.5 text-[12px] font-semibold leading-none"
                                         >
                                           {srv}
                                         </span>
@@ -3033,7 +3033,7 @@ export function UserManagementScreen() {
 
                         {/* Role badge */}
                         <td className="px-6 py-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wide border ${
+                          <span className={`px-2.5 py-0.5 rounded-none text-[9px] font-extrabold uppercase tracking-wide border ${
                             user.role === 'admin'
                               ? 'bg-red-50 text-red-700 border-red-200'
                               : user.role === 'manager'
@@ -3332,14 +3332,14 @@ export function WaitTimePredictionScreen() {
                       <label className="text-xs font-semibold text-on-surface-variant">
                         {hasActiveTicket ? 'People ahead' : 'Current queue length'}
                       </label>
-                      <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
+                      <div className="w-full border-outline-variant/60 border rounded-none px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
                         {isLoadingLive ? 'Loading live data...' : peopleAhead}
                       </div>
                     </div>
                     
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-on-surface-variant">Active Counters</label>
-                      <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
+                      <div className="w-full border-outline-variant/60 border rounded-none px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
                         {isLoadingLive ? 'Loading live data...' : activeTellers}
                       </div>
                     </div>
@@ -3348,7 +3348,7 @@ export function WaitTimePredictionScreen() {
                   {hasActiveTicket && (
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-on-surface-variant">Service Type</label>
-                      <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2.5 text-xs font-bold bg-[#F2F2F2] text-primary">
+                      <div className="w-full border-outline-variant/60 border rounded-none px-3 py-2.5 text-xs font-bold bg-[#F2F2F2] text-primary">
                         From your active ticket
                       </div>
                     </div>
@@ -3356,7 +3356,7 @@ export function WaitTimePredictionScreen() {
 
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-on-surface-variant">Time of Day</label>
-                    <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-xs font-bold bg-[#F2F2F2] text-primary">
+                    <div className="w-full border-outline-variant/60 border rounded-none px-3 py-2 text-xs font-bold bg-[#F2F2F2] text-primary">
                       {isPredictionPeak ? 'Peak hours (9–11 and 14–16)' : 'Off-peak hours'}
                     </div>
                   </div>
@@ -3433,9 +3433,9 @@ export function WaitTimePredictionScreen() {
                                   {activeTicket?.service_name || '—'}
                                 </p>
                               )}
-                              <div className="h-1 w-full bg-surface-container-high rounded-full overflow-hidden mt-4">
+                              <div className="h-1 w-full bg-surface-container-high rounded-none overflow-hidden mt-4">
                                 <div
-                                  className="h-full bg-secondary rounded-full transition-[width] duration-500"
+                                  className="h-full bg-secondary rounded-none transition-[width] duration-500"
                                   style={{ width: `${Math.round(countdownProgress * 100)}%` }}
                                 ></div>
                               </div>
@@ -3763,7 +3763,7 @@ export function SystemDataScreen() {
                         onChange={() => setSeniorCitizenRule(!seniorCitizenRule)}
                         className="sr-only peer"
                       />
-                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#755b00]"></div>
+                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-none peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#755b00]"></div>
                     </label>
                   </div>
 
@@ -3787,7 +3787,7 @@ export function SystemDataScreen() {
                         onChange={() => setVipRule(!vipRule)}
                         className="sr-only peer"
                       />
-                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#755b00]"></div>
+                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-none peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#755b00]"></div>
                     </label>
                   </div>
 
@@ -3811,7 +3811,7 @@ export function SystemDataScreen() {
                         onChange={() => setQuickExpressRule(!quickExpressRule)}
                         className="sr-only peer"
                       />
-                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#755b00]"></div>
+                      <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-none peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#755b00]"></div>
                     </label>
                   </div>
 
@@ -4180,7 +4180,7 @@ export function SystemIntegrationScreen() {
                 <Database className="w-5 h-5 text-[#755b00]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#755b00]">Database Status</h3>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1 bg-green-50 rounded-full border border-green-200">
+              <div className="flex items-center gap-2 px-3 py-1 bg-green-50 rounded-none border border-green-200">
                 <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                 <span className="text-[10px] uppercase font-black tracking-wider text-green-700">Connected</span>
               </div>
@@ -4213,7 +4213,7 @@ export function SystemIntegrationScreen() {
                 <Brain className="w-5 h-5 text-[#755b00]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#755b00]">ML Model Status</h3>
               </div>
-              <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-200">
+              <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 rounded-none border border-emerald-200">
                 <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
                 <span className="text-[10px] uppercase font-black tracking-wider text-emerald-700">Active</span>
               </div>
@@ -4244,7 +4244,7 @@ export function SystemIntegrationScreen() {
 
                 <div className="flex flex-col justify-center items-center md:items-start">
                   <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest">Model Type</span>
-                  <span className="inline-block mt-1 px-2.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wide bg-[#fed977] text-[#241a00] border border-[#fed977]">
+                  <span className="inline-block mt-1 px-2.5 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wide bg-[#fed977] text-[#241a00] border border-[#fed977]">
                     Static · No Online Retraining
                   </span>
                 </div>
@@ -4295,7 +4295,7 @@ export function SystemIntegrationScreen() {
                         {item.action}
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide border ${
+                        <span className={`px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wide border ${
                           item.status === 'Success' 
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
                             : 'bg-amber-50 text-amber-700 border-amber-200'

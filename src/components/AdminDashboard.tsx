@@ -313,7 +313,7 @@ function ChangeBadge({ pct, invert = false }: { pct: number | null; invert?: boo
   const good = invert ? !up : up;
   const cls = pct === 0 ? 'bg-slate-100 text-slate-600' : good ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600';
   return (
-    <span className={`text-xs font-semibold px-2 py-1 rounded ${cls}`}>
+    <span className={`text-xs font-semibold px-2 py-1 rounded-none ${cls}`}>
       {pct > 0 ? '+' : ''}{pct}%
     </span>
   );
@@ -534,7 +534,7 @@ export default function AdminDashboard() {
                 <div className="bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 flex flex-col justify-between">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">Queue Volume by Hour</h3>
-                    <span className="text-[10px] bg-[#fed977]/35 text-[#755b00] px-2.5 py-1 rounded-full font-bold">Today</span>
+                    <span className="text-[10px] bg-[#fed977]/35 text-[#755b00] px-2.5 py-1 rounded-none font-bold">Today</span>
                   </div>
                   {hourly === null ? (
                     <div className="h-[200px] flex items-center justify-center">
@@ -576,7 +576,7 @@ export default function AdminDashboard() {
                 <div className="bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 flex flex-col justify-between">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">Wait Time Trend</h3>
-                    <span className="text-[10px] bg-indigo-50 text-[#0a1f44] px-2.5 py-1 rounded-full font-bold">Last 7 days</span>
+                    <span className="text-[10px] bg-indigo-50 text-[#0a1f44] px-2.5 py-1 rounded-none font-bold">Last 7 days</span>
                   </div>
 
                   {trend === null ? (
@@ -653,7 +653,7 @@ export default function AdminDashboard() {
                                 <td className="p-4 font-sans font-bold text-primary">{r.ticket_number || '—'}</td>
                                 <td className="p-4 text-primary">{r.service_name || '—'}</td>
                                 <td className="p-4">
-                                  <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase ${style.cls}`}>
+                                  <span className={`inline-block px-2.5 py-1 rounded-none text-[10px] font-bold tracking-wider uppercase ${style.cls}`}>
                                     {style.label}
                                   </span>
                                 </td>
@@ -704,8 +704,8 @@ export default function AdminDashboard() {
                         <li key={r.role} className="flex items-center justify-between text-xs font-bold text-on-surface-variant">
                           <span>{r.role}</span>
                           <div className="flex items-center gap-3">
-                            <div className="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
-                              <div className="h-full bg-[#0A1F44] rounded-full" style={{ width: `${(r.count / roleMax) * 100}%` }} />
+                            <div className="w-32 h-2 bg-slate-100 rounded-none overflow-hidden">
+                              <div className="h-full bg-[#0A1F44] rounded-none" style={{ width: `${(r.count / roleMax) * 100}%` }} />
                             </div>
                             <span className="font-sans text-primary w-8 text-right">{r.count}</span>
                           </div>
@@ -769,7 +769,7 @@ export default function AdminDashboard() {
                             <tr key={s.id} className="hover:bg-slate-50 transition-colors">
                               <td className="p-4 text-primary font-bold">{s.name}</td>
                               <td className="p-4">
-                                <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase ${ROLE_BADGE_CLS[s.role] ?? 'bg-slate-100 text-slate-600'}`}>
+                                <span className={`inline-block px-2.5 py-1 rounded-none text-[10px] font-bold tracking-wider uppercase ${ROLE_BADGE_CLS[s.role] ?? 'bg-slate-100 text-slate-600'}`}>
                                   {s.role}
                                 </span>
                               </td>

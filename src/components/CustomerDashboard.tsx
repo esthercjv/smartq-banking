@@ -492,12 +492,12 @@ export default function CustomerDashboard() {
               </span>
               <div className="flex items-center">
                 {activeTicket ? (
-                  <span className="px-3 py-1 bg-secondary-container border border-secondary text-[#584400] font-bold text-xs uppercase tracking-wider rounded-full flex items-center gap-1.5">
+                  <span className="px-3 py-1 bg-secondary-container border border-secondary text-[#584400] font-bold text-xs uppercase tracking-wider rounded-none flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 bg-secondary-fixed-dim rounded-full animate-pulse" />
                     {activeTicket.status}
                   </span>
                 ) : (
-                  <span className="px-3 py-1 bg-surface-container border border-outline-variant/30 rounded-full text-on-surface-variant text-xs font-bold uppercase tracking-wider">
+                  <span className="px-3 py-1 bg-surface-container border border-outline-variant/30 rounded-none text-on-surface-variant text-xs font-bold uppercase tracking-wider">
                     None
                   </span>
                 )}
@@ -533,7 +533,7 @@ export default function CustomerDashboard() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-on-primary-container/20 px-3 py-1.5 rounded-full border border-on-primary-container/30 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 bg-on-primary-container/20 px-3 py-1.5 rounded-none border border-on-primary-container/30 backdrop-blur-sm">
                       <span className="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_#22c55e] animate-ping" />
                       <span className="text-white text-[10px] font-bold uppercase tracking-widest">
                         Live
@@ -590,7 +590,7 @@ export default function CustomerDashboard() {
                     <CheckCircle2 className="w-8 h-8 text-secondary" />
                   </div>
 
-                  <span className="text-[10px] font-bold text-outline uppercase tracking-wider bg-surface-container border border-outline-variant/30 px-3 py-1 rounded-full mb-1">
+                  <span className="text-[10px] font-bold text-outline uppercase tracking-wider bg-surface-container border border-outline-variant/30 px-3 py-1 rounded-none mb-1">
                     Active Virtual Ticket
                   </span>
                   <h4 className="text-xs text-on-surface-variant font-bold uppercase mb-4 tracking-wide max-w-[90%] truncate">

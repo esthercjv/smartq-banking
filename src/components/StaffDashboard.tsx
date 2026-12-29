@@ -90,7 +90,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
             <div className="min-w-0 flex-1">
               <p className="text-xs text-on-primary-container font-semibold">Staff Officer</p>
               <p className="text-xs font-bold text-white truncate">{user.email}</p>
-              <span className="inline-block mt-1 text-[9px] font-bold px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full uppercase">
+              <span className="inline-block mt-1 text-[9px] font-bold px-2 py-0.5 bg-green-500/20 text-green-400 rounded-none uppercase">
                 Active Staff
               </span>
             </div>
@@ -162,7 +162,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
           </div>
           <div className="bg-white px-4 py-2 rounded-xl border border-outline-variant/30 shadow-sm flex items-center gap-3">
             <span className="text-xs font-bold text-outline uppercase tracking-wider">Status:</span>
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-none text-xs font-bold ${
               counterStatus === 'active' ? 'bg-green-100 text-green-800' : counterStatus === 'break' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
             }`}>
               <span className={`w-2 h-2 rounded-full ${counterStatus === 'active' ? 'bg-green-500' : counterStatus === 'break' ? 'bg-amber-500' : 'bg-red-500'}`} />
@@ -216,7 +216,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                   </h2>
                   <p className="text-xs text-on-surface-variant font-medium">Control panel for the active transaction ticket</p>
                 </div>
-                <span className="px-3 py-1 bg-primary-container/10 rounded-full text-xs font-bold text-primary-container">
+                <span className="px-3 py-1 bg-primary-container/10 rounded-none text-xs font-bold text-primary-container">
                   Counter 3
                 </span>
               </div>
@@ -225,7 +225,7 @@ export default function StaffDashboard({ user, onLogout }: StaffDashboardProps) 
                 <div className="space-y-6">
                   <div className="bg-surface-container-low p-6 rounded-2xl flex flex-col md:flex-row justify-between items-center gap-6 border border-outline-variant/20">
                     <div className="text-center md:text-left">
-                      <span className="text-[10px] text-outline uppercase font-extrabold tracking-wider bg-white px-2.5 py-1 rounded-full border border-outline-variant/30">
+                      <span className="text-[10px] text-outline uppercase font-extrabold tracking-wider bg-white px-2.5 py-1 rounded-none border border-outline-variant/30">
                         {servingTicket.serviceType}
                       </span>
                       <h3 className="text-white bg-primary-container px-6 py-4 rounded-xl text-3xl font-sans font-extrabold my-3 w-fit tracking-wider shadow-inner">

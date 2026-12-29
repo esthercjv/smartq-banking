@@ -558,7 +558,7 @@ useEffect(() => {
                     </p>
                   </div>
                   {servingTicket && (
-                    <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-green-100 text-green-800">
+                    <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-none bg-green-100 text-green-800">
                       Serving
                     </span>
                   )}
@@ -647,7 +647,7 @@ useEffect(() => {
                 <Clock className="w-4 h-4 text-secondary" />
                 Line Wait Queue
                 {waitingQueue.length > 0 && (
-                  <span className="ml-auto text-[10px] font-bold bg-secondary-container text-[#584400] px-2 py-0.5 rounded-full">
+                  <span className="ml-auto text-[10px] font-bold bg-secondary-container text-[#584400] px-2 py-0.5 rounded-none">
                     {waitingQueue.length} in line
                   </span>
                 )}

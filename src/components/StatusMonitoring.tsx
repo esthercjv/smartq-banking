@@ -352,7 +352,7 @@ const handleLogout = async () => {
         <aside className="fixed left-0 top-0 h-full w-[250px] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform -translate-x-full md:translate-x-0">
           <div className="mb-8 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#fed977] rounded-[10px] flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 bg-[#fed977] rounded-none flex items-center justify-center shadow-lg">
                 <Landmark className="w-6 h-6 text-[#0A1F44]" />
               </div>
               <span className="text-xl font-bold text-white tracking-tight">
@@ -423,7 +423,7 @@ const handleLogout = async () => {
         <aside className="fixed left-0 top-0 h-full w-[250px] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform -translate-x-full md:translate-x-0">
           <div className="mb-8 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#fed977] rounded-[10px] flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 bg-[#fed977] rounded-none flex items-center justify-center shadow-lg">
                 <Landmark className="w-6 h-6 text-[#0A1F44]" />
               </div>
               <span className="text-xl font-bold text-white tracking-tight">
@@ -478,7 +478,7 @@ const handleLogout = async () => {
       <aside className="fixed left-0 top-0 h-full w-[250px] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform -translate-x-full md:translate-x-0">
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#fed977] rounded-[10px] flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 bg-[#fed977] rounded-none flex items-center justify-center shadow-lg">
               <Landmark className="w-6 h-6 text-[#0A1F44]" />
             </div>
             <span className="text-xl font-bold text-white tracking-tight">
@@ -612,7 +612,7 @@ const handleLogout = async () => {
           className="space-y-6 max-w-7xl mx-auto"
         >
           {/* Top Panel: Now Serving Hero Card */}
-          <div className="bg-[#0a1f44] rounded-[10px] p-8 shadow-md relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="bg-[#0a1f44] rounded-none p-8 shadow-md relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             {/* Decorative background visual orbs */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#755b00]/10 rounded-full -mr-32 -mt-32 pointer-events-none"></div>
             <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full -ml-16 -mb-16 pointer-events-none"></div>
@@ -633,7 +633,7 @@ const handleLogout = async () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* L1. Queue List Board Column (8 Columns) */}
-            <div className="col-span-12 lg:col-span-8 bg-white rounded-[10px] shadow-sm border border-[#c5c6cf] overflow-hidden">
+            <div className="col-span-12 lg:col-span-8 bg-white rounded-none shadow-sm border border-[#c5c6cf] overflow-hidden">
               
               {/* Header block with visual controls */}
               <div className="p-6 border-b border-[#c5c6cf] flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -730,7 +730,7 @@ const handleLogout = async () => {
                             <td className="px-6 py-4 font-extrabold text-[#00081e] font-sans">
                               {item.ticket_number}
                               {isCustomerView && isOwnTicket(item) && (
-                                <span className="ml-2 align-middle text-[9px] font-bold bg-[#fed977] text-[#584400] px-2 py-0.5 rounded-full">
+                                <span className="ml-2 align-middle text-[9px] font-bold bg-[#fed977] text-[#584400] px-2 py-0.5 rounded-none">
                                   Your ticket
                                 </span>
                               )}
@@ -746,7 +746,7 @@ const handleLogout = async () => {
                               {item.estimated_wait !== null && item.estimated_wait !== undefined ? `${item.estimated_wait} min` : '—'}
                             </td>
                             <td className="px-6 py-4 text-center">
-                              <span className={`px-3 py-1 rounded-full text-[10px] font-bold ${
+                              <span className={`px-3 py-1 rounded-none text-[10px] font-bold ${
                                 item.status === 'serving' 
                                   ? 'bg-green-100 text-green-700' 
                                   : item.status === 'completed'
@@ -781,14 +781,14 @@ const handleLogout = async () => {
               
               <div className="flex items-center justify-between mb-2">
                 <h4 className="font-bold text-base text-[#00081e] tracking-tight">Counter Overview</h4>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#44464e] px-2 py-1 bg-[#eeeeee] rounded-[4px] border border-gray-200">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#44464e] px-2 py-1 bg-[#eeeeee] rounded-none border border-gray-200">
                   {counters.length} Total
                 </span>
               </div>
 
               {/* Counters List — real data only */}
               {counters.length === 0 ? (
-                <div className="bg-white border border-[#c5c6cf] rounded-[10px] p-6 text-center text-xs text-[#75777f] font-semibold">
+                <div className="bg-white border border-[#c5c6cf] rounded-none p-6 text-center text-xs text-[#75777f] font-semibold">
                   No counters configured.
                 </div>
               ) : (
@@ -801,7 +801,7 @@ const handleLogout = async () => {
                     return (
                     <div 
                       key={counter.key}
-                      className="p-4 rounded-[10px] shadow-sm flex items-center gap-4 bg-white border border-[#c5c6cf] transition-transform active:scale-[0.98]"
+                      className="p-4 rounded-none shadow-sm flex items-center gap-4 bg-white border border-[#c5c6cf] transition-transform active:scale-[0.98]"
                     >
                       <div className="w-12 h-12 rounded-lg flex flex-col items-center justify-center font-sans bg-[#00081e] text-white">
                         <span className="text-xl font-extrabold leading-none">{counterNumber}</span>
@@ -811,15 +811,15 @@ const handleLogout = async () => {
                         <div className="flex justify-between items-start">
                           <p className="font-bold text-sm text-[#00081e]">{counter.label}</p>
                           {counter.state === 'serving' ? (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-green-100 text-green-700">
+                            <span className="px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider bg-green-100 text-green-700">
                               Serving
                             </span>
                           ) : counter.state === 'idle' ? (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
+                            <span className="px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
                               Idle
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-600">
+                            <span className="px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-600">
                               Inactive
                             </span>
                           )}
