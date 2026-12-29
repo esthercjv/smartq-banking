@@ -2,15 +2,6 @@ import { supabase } from '../supabaseClient';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import {
-  Settings,
-  ShieldCheck,
-  Activity,
-  Users,
-  CheckCircle2,
-  Clock,
-  Sliders
-} from 'lucide-react';
 import { AdminSidebar } from './AdminSubPages';
 import ManagementNotificationBell from './ManagementNotificationBell';
 
@@ -328,13 +319,10 @@ function ChangeBadge({ pct, invert = false }: { pct: number | null; invert?: boo
   );
 }
 
-function KpiCard({ icon, label, value, badge }: { icon?: React.ReactNode; label: string; value: React.ReactNode; badge?: React.ReactNode }) {
+function KpiCard({ label, value, badge }: { label: string; value: React.ReactNode; badge?: React.ReactNode }) {
   return (
-    <div className="bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 hover:-translate-y-1 transition-all duration-300">
-      <div className="flex justify-between items-start mb-4 min-h-[36px]">
-        {icon && <span className="p-2 bg-[#ffe08f]/30 rounded-lg">{icon}</span>}
-        {badge}
-      </div>
+    <div className="relative bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 hover:-translate-y-1 transition-all duration-300">
+      {badge && <div className="absolute top-6 right-6">{badge}</div>}
       <p className="text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">{label}</p>
       <h3 className="text-2xl font-extrabold text-primary mt-1">{value}</h3>
     </div>
@@ -685,24 +673,16 @@ export default function AdminDashboard() {
             /* ── Admin Dashboard ───────────────────────────────────────────── */
             <div className="space-y-8">
               {/* Row 1: KPI Cards */}
-              <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <KpiCard
-                  icon={<Users className="w-5 h-5 text-[#755b00]" />}
                   label="Total Users"
                   value={!a || a.totalUsers === null ? '—' : a.totalUsers}
                 />
                 <KpiCard
-                  icon={<ShieldCheck className="w-5 h-5 text-[#755b00]" />}
-                  label="Staff Accounts"
-                  value={!a || a.staffAccounts === null ? '—' : a.staffAccounts}
-                />
-                <KpiCard
-                  icon={<Settings className="w-5 h-5 text-[#0a1f44]" />}
                   label="Active Services"
                   value={!a || a.activeServices === null || a.totalServices === null ? '—' : `${a.activeServices}/${a.totalServices}`}
                 />
                 <KpiCard
-                  icon={<Sliders className="w-5 h-5 text-[#755b00]" />}
                   label="Active Counters"
                   value={!a || a.activeCounters === null || a.totalCounters === null ? '—' : `${a.activeCounters}/${a.totalCounters}`}
                 />
@@ -712,8 +692,7 @@ export default function AdminDashboard() {
               <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30">
                   <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">Users by Role</h3>
-                    <span className="text-[10px] bg-[#fed977]/35 text-[#755b00] px-2.5 py-1 rounded-full font-bold">Live Data</span>
+                    <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">Users</h3>
                   </div>
                   {!a || a.roleCounts === null ? (
                     <p className="text-xs text-on-surface-variant font-medium">—</p>
@@ -736,7 +715,7 @@ export default function AdminDashboard() {
                   )}
                 </div>
 
-                <div className="bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30">
+                <div className="self-start bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">System Status</h3>
                   </div>
@@ -745,9 +724,6 @@ export default function AdminDashboard() {
                   ) : a && a.dbMs !== null ? (
                     <div className="flex items-center justify-between text-xs font-bold text-on-surface-variant">
                       <div className="flex items-center gap-3">
-                        <span className="p-1.5 bg-slate-100 rounded-md">
-                          <Activity className="w-4 h-4 text-slate-600" />
-                        </span>
                         <span>Database</span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -758,9 +734,6 @@ export default function AdminDashboard() {
                   ) : (
                     <div className="flex items-center justify-between text-xs font-bold text-on-surface-variant">
                       <div className="flex items-center gap-3">
-                        <span className="p-1.5 bg-slate-100 rounded-md">
-                          <Activity className="w-4 h-4 text-slate-600" />
-                        </span>
                         <span>Database</span>
                       </div>
                       <div className="flex items-center gap-2">
