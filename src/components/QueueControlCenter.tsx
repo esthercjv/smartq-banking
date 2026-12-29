@@ -4,13 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Landmark, 
-  LogOut, 
   Users, 
-  Activity, 
-  Clock, 
-  Settings as SettingsIcon,
-  LayoutDashboard,
-  TrendingUp
+  Clock
 } from 'lucide-react';
 import { QueueItem } from '../types';
 import StaffNotificationBell from './StaffNotificationBell';
@@ -474,7 +469,6 @@ useEffect(() => {
             onClick={() => navigate('/queue-control-center')}
             className="flex items-center gap-3 p-3 rounded-xl font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-secondary-container bg-secondary-container shadow-md"
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
             <span>Queue Control Center</span>
           </button>
 
@@ -483,7 +477,6 @@ useEffect(() => {
             onClick={() => navigate('/status-monitoring')}
             className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
           >
-            <Activity className="w-4 h-4 shrink-0" />
             <span>Status Monitoring</span>
           </button>
 
@@ -492,26 +485,15 @@ useEffect(() => {
             onClick={() => navigate('/analytics')}
             className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
           >
-            <TrendingUp className="w-4 h-4 shrink-0" />
             <span>Analytics</span>
           </button>
 
           <div className="mt-auto border-t border-on-primary-container/20 pt-4 flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => navigate('/my-profile')}
-              className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
-            >
-              <SettingsIcon className="w-4 h-4 shrink-0" />
-              <span>My Profile</span>
-            </button>
-
-            <button
-              type="button"
               onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
               <span>Close Terminal</span>
             </button>
           </div>

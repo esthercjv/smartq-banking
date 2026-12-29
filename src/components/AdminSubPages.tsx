@@ -9,10 +9,6 @@ import { deviceAlert, getAlertPermission, requestAlertPermission } from './ticke
 import { predictWaitMinutes, isPeakHour } from '../ml/waitTimeModel';
 import { 
   Landmark, 
-  LogOut, 
-  Settings as SettingsIcon,
-  LayoutDashboard,
-  Activity,
   TrendingUp,
   FileText,
   Users2,
@@ -177,7 +173,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'queue-control-center' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
             <span>Queue Control Center</span>
           </button>
 
@@ -188,7 +183,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'status-monitoring' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <Activity className="w-4 h-4 shrink-0" />
             <span>Status Monitoring</span>
           </button>
 
@@ -199,28 +193,15 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'analytics' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <TrendingUp className="w-4 h-4 shrink-0" />
             <span>Analytics</span>
           </button>
 
           <div className="mt-auto border-t border-on-primary-container/20 pt-4 flex flex-col gap-2">
-            <button 
-              type="button"
-              onClick={() => navigate('/my-profile')}
-              className={`flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left transition-colors cursor-pointer ${
-                activeItem === 'my-profile' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
-              }`}
-            >
-              <SettingsIcon className="w-4 h-4 shrink-0" />
-              <span>My Profile</span>
-            </button>
-
             <button
               type="button"
               onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
               <span>Close Terminal</span>
             </button>
           </div>
@@ -253,7 +234,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
             activeItem === 'dashboard' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
           }`}
         >
-          <LayoutDashboard className="w-4 h-4 shrink-0" />
           <span>Dashboard</span>
         </button>
 
@@ -266,7 +246,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'status-monitoring' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <Activity className="w-4 h-4 shrink-0" />
               <span>Status Monitoring</span>
             </button>
 
@@ -276,7 +255,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'analytics' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <TrendingUp className="w-4 h-4 shrink-0" />
               <span>Analytics</span>
             </button>
 
@@ -286,7 +264,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'reports' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <FileText className="w-4 h-4 shrink-0" />
               <span>Reports</span>
             </button>
           </>
@@ -301,7 +278,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'user-management' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <Users className="w-4 h-4 shrink-0" />
               <span>User Management</span>
             </button>
             <button 
@@ -310,7 +286,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'service-management' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <Sliders className="w-4 h-4 shrink-0" />
               <span>Service Management</span>
             </button>
             <button 
@@ -319,28 +294,16 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'counter-management' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <Layout className="w-4 h-4 shrink-0" />
               <span>Counter Management</span>
             </button>
           </>
         )}
 
         <div className="mt-auto border-t border-on-primary-container/20 pt-4 flex flex-col gap-2">
-          <button 
-            onClick={() => navigate('/my-profile')}
-            className={`flex items-center gap-2.5 p-2 rounded-lg font-medium text-xs text-left transition-all ${
-              activeItem === 'my-profile' ? 'text-on-secondary-container bg-secondary-container shadow-sm font-semibold' : 'text-blue-100/60 hover:bg-white/5'
-            }`}
-          >
-            <SettingsIcon className="w-4 h-4 shrink-0" />
-            <span>My Profile</span>
-          </button>
-
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
             <span>Exit Panel</span>
           </button>
         </div>

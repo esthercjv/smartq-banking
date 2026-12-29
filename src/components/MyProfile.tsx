@@ -4,10 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { 
   Landmark, 
-  LogOut, 
-  LayoutDashboard,
-  Activity,
-  Settings as SettingsIcon,
   User,
   Mail,
   Phone,
@@ -199,7 +195,6 @@ export default function MyProfile() {
               onClick={() => navigate('/queue-control-center')}
               className="flex items-center gap-3 p-3 rounded-xl font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
             >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
               <span>Queue Control Center</span>
             </button>
 
@@ -208,26 +203,15 @@ export default function MyProfile() {
               onClick={() => navigate('/status-monitoring')}
               className="flex items-center gap-3 p-3 text-on-primary-fixed-variant hover:bg-white/5 rounded-xl font-medium text-blue-100/60 text-xs text-left transition-colors cursor-pointer"
             >
-              <Activity className="w-4 h-4 shrink-0" />
               <span>Status Monitoring</span>
             </button>
 
             <div className="mt-auto border-t border-on-primary-container/20 pt-4 flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => navigate('/my-profile')}
-                className="flex items-center gap-3 p-3 rounded-xl font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-secondary-container bg-secondary-container shadow-md"
-              >
-                <SettingsIcon className="w-4 h-4 shrink-0" />
-                <span>My Profile</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
                 <span>Close Terminal</span>
               </button>
             </div>
@@ -258,7 +242,6 @@ export default function MyProfile() {
               onClick={() => navigate('/admin-dashboard')}
               className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
             >
-              <LayoutDashboard className="w-4 h-4 shrink-0" />
               <span>Dashboard</span>
             </button>
 
@@ -269,7 +252,6 @@ export default function MyProfile() {
                   onClick={() => navigate('/status-monitoring')}
                   className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
                 >
-                  <Activity className="w-4 h-4 shrink-0" />
                   <span>Status Monitoring</span>
                 </button>
 
@@ -320,19 +302,9 @@ export default function MyProfile() {
             <div className="mt-auto border-t border-on-primary-container/20 pt-4 flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => navigate('/my-profile')}
-                className="flex items-center gap-2.5 p-2 rounded-lg font-semibold text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-secondary-container bg-secondary-container shadow-sm"
-              >
-                <SettingsIcon className="w-4 h-4 shrink-0" />
-                <span>My Profile</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
                 <span>Exit Portal</span>
               </button>
             </div>

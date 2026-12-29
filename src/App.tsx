@@ -286,9 +286,9 @@ function AppRoutes() {
         </ProtectedRoute>
       } />
 
-      {/* Shared route */}
+      {/* Customer-only route */}
       <Route path="/my-profile" element={
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={['customer']}>
           <MyProfile />
         </ProtectedRoute>
       } />
