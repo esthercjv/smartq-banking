@@ -328,11 +328,11 @@ function ChangeBadge({ pct, invert = false }: { pct: number | null; invert?: boo
   );
 }
 
-function KpiCard({ icon, label, value, badge }: { icon: React.ReactNode; label: string; value: React.ReactNode; badge?: React.ReactNode }) {
+function KpiCard({ icon, label, value, badge }: { icon?: React.ReactNode; label: string; value: React.ReactNode; badge?: React.ReactNode }) {
   return (
     <div className="bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 hover:-translate-y-1 transition-all duration-300">
-      <div className="flex justify-between items-start mb-4">
-        <span className="p-2 bg-[#ffe08f]/30 rounded-lg">{icon}</span>
+      <div className="flex justify-between items-start mb-4 min-h-[36px]">
+        {icon && <span className="p-2 bg-[#ffe08f]/30 rounded-lg">{icon}</span>}
         {badge}
       </div>
       <p className="text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">{label}</p>
@@ -494,7 +494,6 @@ export default function AdminDashboard() {
       <main className="ml-[250px] mt-[60px] p-8 flex-grow">
         <header className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="font-serif text-2xl font-semibold leading-tight text-primary">{pageTitle}</h1>
             <p className="text-xs text-on-surface-variant font-semibold mt-0.5">
               Live overview · refreshes every 15 seconds
             </p>
@@ -517,19 +516,16 @@ export default function AdminDashboard() {
               {/* Row 1: KPI Cards */}
               <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <KpiCard
-                  icon={<Activity className="w-5 h-5 text-[#755b00]" />}
                   label="Waiting Now"
                   value={m?.waitingNow === null || m === null ? '—' : m.waitingNow}
                   badge={<ChangeBadge pct={m ? pctChange(m.waitingNow, m.prevWaiting) : null} />}
                 />
                 <KpiCard
-                  icon={<CheckCircle2 className="w-5 h-5 text-[#755b00]" />}
                   label="Served Today"
                   value={m?.servedToday === null || m === null ? '—' : m.servedToday}
                   badge={<ChangeBadge pct={m ? pctChange(m.servedToday, m.prevServed) : null} />}
                 />
                 <KpiCard
-                  icon={<Clock className="w-5 h-5 text-[#0a1f44]" />}
                   label="Avg Wait Today"
                   value={
                     !m || m.avgWaitToday === null
@@ -539,7 +535,6 @@ export default function AdminDashboard() {
                   badge={<ChangeBadge pct={m ? pctChange(m.avgWaitToday, m.prevAvgWait) : null} invert />}
                 />
                 <KpiCard
-                  icon={<Sliders className="w-5 h-5 text-[#755b00]" />}
                   label="Active Counters"
                   value={!m || m.activeCounters === null || m.totalCounters === null ? '—' : `${m.activeCounters}/${m.totalCounters}`}
                 />

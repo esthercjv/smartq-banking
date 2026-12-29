@@ -1544,21 +1544,14 @@ export function ReportsScreen() {
       <AdminLayout 
         title="Reports" 
         description="Generate service, counter, wait-time and peak-hour reports from live queue data."
+        hidePageHeading
       >
         <div className="space-y-8 max-w-6xl w-full pb-10">
 
           {/* Report Generator Module */}
           <section className="bg-white p-6 rounded-xl border border-outline-variant/30 shadow-[0px_4px_12px_rgba(0,0,0,0.02)] flex flex-col gap-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[#fed977]/30 text-[#755b00] rounded-lg flex items-center justify-center shadow-inner">
-                    <TrendingUp className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-extrabold text-primary uppercase tracking-wide">Generate New Report</h4>
-                    <p className="text-[11px] text-on-surface-variant font-medium">Select criteria to extract real-time server records.</p>
-                  </div>
-                </div>
+                <h4 className="text-sm font-extrabold text-primary uppercase tracking-wide">Generate New Report</h4>
               </div>
 
               {/* Selection Parameter Inputs */}
@@ -1667,7 +1660,6 @@ export function ReportsScreen() {
                     </>
                   ) : (
                     <>
-                      <Play className="w-4 h-4 fill-current text-[#241a00]" />
                       <span>Generate Report</span>
                     </>
                   )}
@@ -1678,7 +1670,6 @@ export function ReportsScreen() {
                   disabled={!result || isGenerating}
                   className="bg-[#0a1f44] text-white px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  <FileText className="w-4 h-4" />
                   <span>Export CSV</span>
                 </button>
 
@@ -1687,7 +1678,6 @@ export function ReportsScreen() {
                   disabled={!result || isGenerating}
                   className="text-primary hover:bg-slate-100 border border-outline-variant/65 px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  <Download className="w-4 h-4" />
                   <span>Export PDF</span>
                 </button>
               </div>
@@ -1699,16 +1689,13 @@ export function ReportsScreen() {
             {/* Result Header */}
             <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#0a1f44]/5 text-[#0a1f44] rounded-lg flex items-center justify-center shadow-inner">
-                  <Database className="w-5 h-5 text-[#0a1f44]" />
-                </div>
                 <div>
                   <h4 className="text-sm font-extrabold text-primary uppercase tracking-wide">{reportType}</h4>
-                  <p className="text-[11px] text-on-surface-variant font-medium">
-                    {result
-                      ? `Period: ${result.periodLabel} · ${result.totalTickets} ticket${result.totalTickets === 1 ? '' : 's'}`
-                      : 'Choose filters and generate a report.'}
-                  </p>
+                  {result && (
+                    <p className="text-[11px] text-on-surface-variant font-medium">
+                      {`Period: ${result.periodLabel} · ${result.totalTickets} ticket${result.totalTickets === 1 ? '' : 's'}`}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
