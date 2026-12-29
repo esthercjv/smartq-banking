@@ -7,7 +7,6 @@ import StaffNotificationBell from './StaffNotificationBell';
 import ManagementNotificationBell from './ManagementNotificationBell';
 import { 
   Landmark, 
-  Activity,
   Radio,
   Coffee,
   AlertTriangle,
@@ -107,25 +106,27 @@ const loadLiveData = async () => {
   // Get currently serving ticket. Customers see only the ticket number, and
   // when several counters are serving we show the one called most recently.
   let servingData: any = null;
+  const servingTime = (r: any) => {
+    const t = Date.parse(r.called_at ?? r.created_at ?? '');
+    return Number.isFinite(t) ? t : 0;
+  };
   if (customerMode) {
-    const servingTime = (r: any) => {
-      const t = Date.parse(r.called_at ?? r.created_at ?? '');
-      return Number.isFinite(t) ? t : 0;
-    };
     const s = snap
       .filter((r: any) => r.status === 'serving')
       .sort((a: any, b: any) => servingTime(b) - servingTime(a))[0];
     servingData = s ? { ticket_number: s.ticket_number, service_name: null } : null;
   } else {
-    const { data } = await supabase
+    const { data: servingRows, error: servingError } = await supabase
       .from('queues')
-      .select('ticket_number, service_name, user_id')
+      .select('ticket_number, service_name, called_at, created_at')
       .eq('status', 'serving')
-      .gte('created_at', startOfTodayStr)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    servingData = data;
+      .gte('created_at', startOfTodayStr);
+    if (servingError) {
+      console.error('Failed to load serving ticket:', servingError.message);
+    }
+    const s = (servingRows ?? [])
+      .sort((a: any, b: any) => servingTime(b) - servingTime(a))[0];
+    servingData = s ?? null;
   }
 
   if (servingData) {
@@ -574,7 +575,6 @@ const handleLogout = async () => {
       {/* 2. Top Navigation Bar */}
       <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-white border-b border-[#c5c6cf] flex justify-between items-center px-4 md:px-8 z-40">
         <h2 className="text-[#00081e] font-serif font-semibold text-xl leading-tight flex items-center gap-2">
-          {!isCustomerView && <Activity className="w-5 h-5 text-[#755b00]" />}
           Queue Status Monitor
         </h2>
         
@@ -618,15 +618,6 @@ const handleLogout = async () => {
             <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full -ml-16 -mb-16 pointer-events-none"></div>
             
             <div className="relative z-10 space-y-1">
-              {!isCustomerView && (
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2.5 h-2.5 bg-red-600 rounded-full animate-ping"></span>
-                  <span className="w-2.5 h-2.5 bg-red-600 rounded-full absolute"></span>
-                  <span className="text-[#fed977] text-xs font-bold tracking-widest uppercase">
-                    Live Queue Status
-                  </span>
-                </div>
-              )}
               <h3 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-sans">
                 NOW SERVING {nowServing || '—'}
               </h3>
@@ -636,15 +627,6 @@ const handleLogout = async () => {
                 </p>
               )}
             </div>
-
-            {!isCustomerView && (
-              <div className="relative z-10 flex gap-4 w-full md:w-auto shrink-0">
-                <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 text-center min-w-[124px] flex-1 md:flex-none">
-                  <p className="text-white/60 text-[10px] font-bold uppercase tracking-wider">In Line Waiting</p>
-                  <p className="text-[#fed977] text-3xl font-extrabold mt-1">{waitingCount}</p>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Core Content Grid Split (8 cols Queue list vs 4 cols Stats/Counters) */}
@@ -822,14 +804,7 @@ const handleLogout = async () => {
                       className="p-4 rounded-[10px] shadow-sm flex items-center gap-4 bg-white border border-[#c5c6cf] transition-transform active:scale-[0.98]"
                     >
                       <div className="w-12 h-12 rounded-lg flex flex-col items-center justify-center font-sans bg-[#00081e] text-white">
-                        {isCustomerView ? (
-                          <span className="text-xl font-extrabold leading-none">{counterNumber}</span>
-                        ) : (
-                          <>
-                            <span className="text-[9px] font-bold leading-none">C</span>
-                            <span className="text-sm font-extrabold leading-none mt-1">{counter.label.slice(0, 2)}</span>
-                          </>
-                        )}
+                        <span className="text-xl font-extrabold leading-none">{counterNumber}</span>
                       </div>
 
                       <div className="flex-1">

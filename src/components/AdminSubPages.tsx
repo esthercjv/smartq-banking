@@ -789,6 +789,7 @@ export function AnalyticsScreen() {
           <AdminLayout
             title="Analytics Dashboard"
             description="Live insight monitor of ticket volumes, counter operations, and average branch wait durations."
+            hidePageHeading
           >
             <div className="py-20 text-center">
               <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading analytics…</p>
@@ -807,12 +808,10 @@ export function AnalyticsScreen() {
           <AdminLayout
             title="Analytics Dashboard"
             description="Live insight monitor of ticket volumes, counter operations, and average branch wait durations."
+            hidePageHeading
           >
             <div className="bg-white rounded-2xl border border-outline-variant/30 shadow-sm p-16 text-center">
               <p className="text-sm font-bold text-primary">No queue activity yet</p>
-              <p className="text-xs text-on-surface-variant font-medium mt-1">
-                There is no ticket data for the selected period.
-              </p>
             </div>
           </AdminLayout>
         </div>
@@ -827,6 +826,7 @@ export function AnalyticsScreen() {
         <AdminLayout 
           title="Analytics Dashboard" 
           description="Live insight monitor of ticket volumes, counter operations, and average branch wait durations."
+          hidePageHeading
         >
           {/* Custom Sub-Header with filter buttons */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-outline-variant/30 mb-6">
