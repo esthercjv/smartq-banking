@@ -436,13 +436,7 @@ export default function CustomerDashboard() {
       </aside>
 
       {/* Top Navigation Shell */}
-      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
-        <div className="flex items-center gap-4">
-          <span className="font-semibold text-lg text-primary tracking-tight">
-            My Dashboard
-          </span>
-        </div>
-
+      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-end items-center px-4 md:px-8 z-40">
         <div className="flex items-center gap-4">
           <NotificationBell />
 

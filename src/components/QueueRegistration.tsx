@@ -379,18 +379,9 @@ export default function QueueRegistration() {
                             : 'bg-surface-container-low border-outline-variant/40 hover:bg-surface-container'
                         }`}
                       >
-                        <div className="flex justify-between items-start w-full">
-                          {item.base_wait_minutes !== null && (
-                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                              isSelected ? 'bg-secondary-container text-[#584400]' : 'bg-surface-container border border-outline-variant/40 text-outline'
-                            }`}>
-                              Est. Wait: {item.base_wait_minutes} mins
-                            </span>
-                          )}
-                          {item.code && (
-                            <span className="text-lg font-bold text-secondary font-sans">{item.code} Queue</span>
-                          )}
-                        </div>
+                        {item.code && (
+                          <span className="self-end text-lg font-bold text-secondary font-sans">{item.code} Queue</span>
+                        )}
                         <div>
                           <h4 className="font-bold text-primary text-sm leading-snug mb-1">{item.name}</h4>
                           {item.description && (

@@ -391,7 +391,11 @@ export default function MyProfile() {
         >
           <div className="border-b border-outline-variant/30 pb-4 mb-6">
             <h2 className="font-serif text-2xl font-semibold leading-tight text-primary">Personal Account Profile</h2>
-            <p className="text-xs text-on-surface-variant font-medium mt-0.5">Manage details and default security parameters.</p>
+            <p className="text-xs text-on-surface-variant font-medium mt-0.5">
+              {isCustomer
+                ? 'Manage account details and basic security settings.'
+                : 'Manage details and default security parameters.'}
+            </p>
           </div>
 
           <form onSubmit={handleSave} className="space-y-5">

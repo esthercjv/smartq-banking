@@ -22,8 +22,6 @@ import {
   Download,
   Terminal,
   ShieldCheck,
-  Timer,
-  UserCheck,
   Clock,
   Sparkles,
   Trash2,
@@ -97,7 +95,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'customer-dashboard' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
             <span>Dashboard</span>
           </button>
 
@@ -108,7 +105,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'queue-registration' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <UserCheck className="w-4 h-4 shrink-0" />
             <span>Queue Registration</span>
           </button>
 
@@ -119,7 +115,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'status-monitoring' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <Activity className="w-4 h-4 shrink-0" />
             <span>Status Monitoring</span>
           </button>
 
@@ -130,7 +125,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               activeItem === 'wait-time-prediction' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold hover:text-on-secondary-container' : 'text-blue-100/60 hover:bg-white/5'
             }`}
           >
-            <Timer className="w-4 h-4 shrink-0" />
             <span>Wait Time Prediction</span>
           </button>
 
@@ -142,7 +136,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
                 activeItem === 'my-profile' ? 'text-on-secondary-container bg-secondary-container shadow-md font-semibold' : 'text-blue-100/60 hover:bg-white/5'
               }`}
             >
-              <SettingsIcon className="w-4 h-4 shrink-0" />
               <span>My Profile</span>
             </button>
 
@@ -151,7 +144,6 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
               onClick={handleLogout}
               className="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-error-container hover:bg-error text-on-error-container hover:text-white font-bold text-xs transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
               <span>Exit Portal</span>
             </button>
           </div>
@@ -360,10 +352,11 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
 interface CommonContentProps {
   title: string;
   description: string;
+  hidePageHeading?: boolean;
   children: React.ReactNode;
 }
 
-export function AdminLayout({ title, description, children }: CommonContentProps) {
+export function AdminLayout({ title, description, hidePageHeading = false, children }: CommonContentProps) {
   const userEmail = localStorage.getItem('userEmail') || '';
   const namePrefix = userEmail.split('@')[0];
   const userRole = useAdminSecurity(['customer', 'staff', 'manager', 'admin']);
@@ -393,7 +386,9 @@ export function AdminLayout({ title, description, children }: CommonContentProps
 
       <main className="md:ml-[250px] flex-grow min-h-screen p-4 pt-[80px] md:p-8 md:pt-[84px] bg-[#F2F2F2]">
         <div className="pb-6 border-b border-outline-variant/30 mb-8">
-          <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">{title}</h2>
+          {!hidePageHeading && (
+            <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">{title}</h2>
+          )}
           <p className="text-sm text-on-surface-variant font-medium mt-1">{description}</p>
         </div>
         {children}
@@ -3434,6 +3429,7 @@ export function WaitTimePredictionScreen() {
       <AdminLayout 
         title="Wait Time Prediction" 
         description="Estimated wait time based on the live queue, active counters and the time of day."
+        hidePageHeading
       >
         <div className="space-y-6 max-w-6xl pb-10">
           
@@ -3443,23 +3439,17 @@ export function WaitTimePredictionScreen() {
             {/* Left Column: Form & Config (5 cols) */}
             <div className="lg:col-span-12 xl:col-span-5 flex flex-col gap-6">
               <section className="bg-white rounded-xl p-6 shadow-sm border border-outline-variant/30">
-                <div className="flex items-center gap-2 mb-6">
-                  <Sliders className="text-secondary w-5 h-5 shrink-0" />
-                  <h3 className="font-semibold text-primary text-base">Prediction Parameters</h3>
-                </div>
+                <h3 className="font-semibold text-primary text-base mb-6">Queue Overview</h3>
                 
                 <div className="space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-on-surface-variant">
-                        {hasActiveTicket ? 'People ahead (live)' : 'Current queue length (live)'}
+                        {hasActiveTicket ? 'People ahead' : 'Current queue length'}
                       </label>
                       <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
                         {isLoadingLive ? 'Loading live data...' : peopleAhead}
                       </div>
-                      <p className="text-[10px] text-outline font-medium">
-                        {hasActiveTicket ? 'Live from branch data' : 'If you join now'}
-                      </p>
                     </div>
                     
                     <div className="space-y-1">
@@ -3467,7 +3457,6 @@ export function WaitTimePredictionScreen() {
                       <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-sm font-semibold bg-[#F2F2F2] text-primary">
                         {isLoadingLive ? 'Loading live data...' : activeTellers}
                       </div>
-                      <p className="text-[10px] text-outline font-medium">Live from branch data</p>
                     </div>
                   </div>
 
@@ -3485,9 +3474,6 @@ export function WaitTimePredictionScreen() {
                     <div className="w-full border-outline-variant/60 border rounded-[6px] px-3 py-2 text-xs font-bold bg-[#F2F2F2] text-primary">
                       {isPredictionPeak ? 'Peak hours (9–11 and 14–16)' : 'Off-peak hours'}
                     </div>
-                    <p className="text-[10px] text-outline font-medium">
-                      {hasActiveTicket ? 'Based on ticket issue time' : 'Based on current time'}
-                    </p>
                   </div>
                 </div>
               </section>

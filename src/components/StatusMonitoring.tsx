@@ -62,7 +62,6 @@ const [queueItems, setQueueItems] = useState<QueueRow[]>([]);
 const [counters, setCounters] = useState<CounterRow[]>([]);
 const [nowServing, setNowServing] = useState<string | null>(null);
 const [servingService, setServingService] = useState<string | null>(null);
-const [servingUserId, setServingUserId] = useState<string | null>(null);
 const [waitingCount, setWaitingCount] = useState(0);
 
 const [userEmail, setUserEmail] = useState('');
@@ -113,12 +112,18 @@ const loadLiveData = async () => {
     snap = snapData ?? [];
   }
 
-  // Get currently serving ticket
+  // Get currently serving ticket. Customers see only the ticket number, and
+  // when several counters are serving we show the one called most recently.
   let servingData: any = null;
   if (customerMode) {
-    const s = snap.filter((r: any) => r.status === 'serving')
-      .sort((a: any, b: any) => (a.created_at < b.created_at ? 1 : -1))[0];
-    servingData = s ? { ticket_number: s.ticket_number, service_name: s.service_name, user_id: s.is_mine ? uidNow : null } : null;
+    const servingTime = (r: any) => {
+      const t = Date.parse(r.called_at ?? r.created_at ?? '');
+      return Number.isFinite(t) ? t : 0;
+    };
+    const s = snap
+      .filter((r: any) => r.status === 'serving')
+      .sort((a: any, b: any) => servingTime(b) - servingTime(a))[0];
+    servingData = s ? { ticket_number: s.ticket_number, service_name: null } : null;
   } else {
     const { data } = await supabase
       .from('queues')
@@ -134,11 +139,9 @@ const loadLiveData = async () => {
   if (servingData) {
     setNowServing(servingData.ticket_number);
     setServingService(servingData.service_name);
-    setServingUserId(servingData.user_id ?? null);
   } else {
     setNowServing(null);
     setServingService(null);
-    setServingUserId(null);
   }
 
   // Get waiting count
@@ -183,7 +186,7 @@ const loadLiveData = async () => {
       estimated_wait: r.estimated_wait,
       created_at: r.created_at,
       user_id: r.is_mine ? uidNow : null,
-      service_name: r.service_name ?? '',
+      service_name: '',
     }));
   } else {
     const res = await queueQuery;
@@ -191,18 +194,7 @@ const loadLiveData = async () => {
   }
 
   if (queueList) {
-    if (isCustomerQuery) {
-      const ownServices = new Map<string, string>();
-
-      setQueueItems(
-        queueList.map((r: any) => ({
-          ...r,
-          service_name: r.service_name ?? '',
-        })) as QueueRow[]
-      );
-    } else {
-      setQueueItems(queueList as QueueRow[]);
-    }
+    setQueueItems(queueList as QueueRow[]);
   }
 
   // Counter overview: every row from the counters table, joined with the
@@ -236,7 +228,7 @@ const loadLiveData = async () => {
       if (r.counter_id) {
         servingByCounter.set(r.counter_id, {
           ticket: r.ticket_number ?? '—',
-          service: r.service_name ?? ''
+          service: customerMode ? '' : (r.service_name ?? '')
         });
       }
     });
@@ -276,9 +268,10 @@ const loadLiveData = async () => {
 };
 
 useEffect(() => {
+  if (!userRole) return;
   loadLiveData();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-}, []);
+}, [userRole]);
 
 // Real-time subscription to the queues table
 useEffect(() => {
@@ -340,8 +333,7 @@ const handleLogout = async () => {
   const filteredItems = queueItems.filter(item => {
     const query = searchQuery.toLowerCase();
     const matchesSearch = isCustomerView
-      ? item.ticket_number.toLowerCase().includes(query) ||
-        (isOwnTicket(item) && item.service_name.toLowerCase().includes(query))
+      ? item.ticket_number.toLowerCase().includes(query)
       : item.ticket_number.toLowerCase().includes(query) ||
         item.service_name.toLowerCase().includes(query);
 
@@ -620,7 +612,8 @@ const handleLogout = async () => {
       {/* 2. Top Navigation Bar */}
       <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-white border-b border-[#c5c6cf] flex justify-between items-center px-4 md:px-8 z-40">
         <h2 className="text-[#00081e] font-serif font-semibold text-xl leading-tight flex items-center gap-2">
-          <Activity className="w-5 h-5 text-[#755b00]" /> Queue Status Monitor
+          {!isCustomerView && <Activity className="w-5 h-5 text-[#755b00]" />}
+          Queue Status Monitor
         </h2>
         
         <div className="flex items-center gap-6">
@@ -663,29 +656,33 @@ const handleLogout = async () => {
             <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full -ml-16 -mb-16 pointer-events-none"></div>
             
             <div className="relative z-10 space-y-1">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2.5 h-2.5 bg-red-600 rounded-full animate-ping"></span>
-                <span className="w-2.5 h-2.5 bg-red-600 rounded-full absolute"></span>
-                <span className="text-[#fed977] text-xs font-bold tracking-widest uppercase">
-                  Live Queue Status
-                </span>
-              </div>
+              {!isCustomerView && (
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2.5 h-2.5 bg-red-600 rounded-full animate-ping"></span>
+                  <span className="w-2.5 h-2.5 bg-red-600 rounded-full absolute"></span>
+                  <span className="text-[#fed977] text-xs font-bold tracking-widest uppercase">
+                    Live Queue Status
+                  </span>
+                </div>
+              )}
               <h3 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-sans">
                 NOW SERVING {nowServing || '—'}
               </h3>
-              <p className="text-[#7687b2] font-medium text-sm pt-1">
-                {!isCustomerView || (servingUserId && servingUserId === currentUserId)
-                  ? <>Service: {servingService || '—'}</>
-                  : <>Service details are private for other customers</>}
-              </p>
+              {!isCustomerView && (
+                <p className="text-[#7687b2] font-medium text-sm pt-1">
+                  Service: {servingService || '—'}
+                </p>
+              )}
             </div>
 
-            <div className="relative z-10 flex gap-4 w-full md:w-auto shrink-0">
-              <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 text-center min-w-[124px] flex-1 md:flex-none">
-                <p className="text-white/60 text-[10px] font-bold uppercase tracking-wider">In Line Waiting</p>
-                <p className="text-[#fed977] text-3xl font-extrabold mt-1">{waitingCount}</p>
+            {!isCustomerView && (
+              <div className="relative z-10 flex gap-4 w-full md:w-auto shrink-0">
+                <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 text-center min-w-[124px] flex-1 md:flex-none">
+                  <p className="text-white/60 text-[10px] font-bold uppercase tracking-wider">In Line Waiting</p>
+                  <p className="text-[#fed977] text-3xl font-extrabold mt-1">{waitingCount}</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Core Content Grid Split (8 cols Queue list vs 4 cols Stats/Counters) */}
@@ -762,10 +759,12 @@ const handleLogout = async () => {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-[#00081e] text-white">
-                      <th className="px-6 py-4 text-[10px] uppercase font-bold tracking-wider">Ticket #</th>
-                      <th className="px-6 py-4 text-[10px] uppercase font-bold tracking-wider">Service Type</th>
-                      <th className="px-6 py-4 text-[10px] uppercase font-bold tracking-wider text-center">Wait Time</th>
-                      <th className="px-6 py-4 text-[10px] uppercase font-bold tracking-wider text-center">Status</th>
+                      <th className={`px-6 py-4 text-[10px] uppercase font-bold tracking-wider ${isCustomerView ? 'w-[44%]' : ''}`}>Ticket #</th>
+                      {!isCustomerView && (
+                        <th className="px-6 py-4 text-[10px] uppercase font-bold tracking-wider">Service Type</th>
+                      )}
+                      <th className={`px-6 py-4 text-[10px] uppercase font-bold tracking-wider text-center ${isCustomerView ? 'w-[28%]' : ''}`}>Wait Time</th>
+                      <th className={`px-6 py-4 text-[10px] uppercase font-bold tracking-wider text-center ${isCustomerView ? 'w-[28%]' : ''}`}>Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#c5c6cf]">
@@ -792,11 +791,13 @@ const handleLogout = async () => {
                                 </span>
                               )}
                             </td>
-                            <td className="px-6 py-4 text-xs font-semibold text-[#44464e]">
-                              {!isCustomerView || isOwnTicket(item)
-                                ? item.service_name
-                                : <span className="text-outline italic">Hidden for privacy</span>}
-                            </td>
+                            {!isCustomerView && (
+                              <td className="px-6 py-4 text-xs font-semibold text-[#44464e]">
+                                {!isCustomerView || isOwnTicket(item)
+                                  ? item.service_name
+                                  : <span className="text-outline italic">Hidden for privacy</span>}
+                              </td>
+                            )}
                             <td className="px-6 py-4 text-center font-semibold text-[#44464e] font-sans text-xs">
                               {item.estimated_wait !== null && item.estimated_wait !== undefined ? `${item.estimated_wait} min` : '—'}
                             </td>
@@ -816,7 +817,7 @@ const handleLogout = async () => {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={4} className="px-6 py-12 text-center text-xs text-[#75777f] font-semibold">
+                        <td colSpan={isCustomerView ? 3 : 4} className="px-6 py-12 text-center text-xs text-[#75777f] font-semibold">
                           {searchQuery.trim().length > 0
                             ? 'No tickets match your search.'
                             : activeFilter === 'serving'
@@ -848,14 +849,25 @@ const handleLogout = async () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {counters.map((counter) => (
+                  {counters.map((counter, index) => {
+                    const numberMatch = counter.label.match(/\d+/g);
+                    const counterNumber = numberMatch
+                      ? String(Number(numberMatch[numberMatch.length - 1]))
+                      : String(index + 1);
+                    return (
                     <div 
                       key={counter.key}
                       className="p-4 rounded-[10px] shadow-sm flex items-center gap-4 bg-white border border-[#c5c6cf] transition-transform active:scale-[0.98]"
                     >
                       <div className="w-12 h-12 rounded-lg flex flex-col items-center justify-center font-sans bg-[#00081e] text-white">
-                        <span className="text-[9px] font-bold leading-none">C</span>
-                        <span className="text-sm font-extrabold leading-none mt-1">{counter.label.slice(0, 2)}</span>
+                        {isCustomerView ? (
+                          <span className="text-xl font-extrabold leading-none">{counterNumber}</span>
+                        ) : (
+                          <>
+                            <span className="text-[9px] font-bold leading-none">C</span>
+                            <span className="text-sm font-extrabold leading-none mt-1">{counter.label.slice(0, 2)}</span>
+                          </>
+                        )}
                       </div>
 
                       <div className="flex-1">
@@ -888,7 +900,8 @@ const handleLogout = async () => {
                         <p className="text-sm font-extrabold text-[#00081e]">{counter.ticket}</p>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
