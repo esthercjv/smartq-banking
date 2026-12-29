@@ -5,11 +5,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   Landmark, 
   LogOut, 
-  CheckCircle2, 
-  Play, 
   Users, 
   Activity, 
-  Radio, 
   Clock, 
   Settings as SettingsIcon,
   LayoutDashboard,
@@ -553,70 +550,15 @@ useEffect(() => {
           animate={{ opacity: 1, y: 0 }}
           className="space-y-6"
         >
-          {/* Header & Controls */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-outline-variant/30">
-            <div>
-              <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">Terminal Control</h2>
-              {assignedCounter ? (
-                <div className="flex flex-wrap items-center gap-2 mt-3">
-                  <span className="inline-flex items-center rounded-full bg-[#FED977] text-[#584400] px-2.5 py-1 text-[12px] font-bold leading-none">
-                    {/^counter\b/i.test(assignedCounter.name)
-                      ? assignedCounter.name
-                      : `Counter ${assignedCounter.name}`}
-                  </span>
-                  {assignedCounter.services && assignedCounter.services.length > 0 && (
-                    <>
-                      <span className="text-[12px] font-semibold text-on-surface-variant">Handles:</span>
-                      {assignedCounter.services.slice(0, 3).map((srv, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center rounded border border-[#C5C6CF] text-[#44464E] px-2 py-1 text-[12px] font-semibold leading-none"
-                        >
-                          {srv}
-                        </span>
-                      ))}
-                      {assignedCounter.services.length > 3 && (
-                        <span className="text-[12px] font-bold text-slate-400">
-                          +{assignedCounter.services.length - 3} more
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-              ) : (
-                <p className="text-[12px] font-semibold text-slate-400 italic mt-3">Counter: Not assigned</p>
-              )}
-            </div>
-          </div>
-
           {/* Stats Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-primary-container/10 flex items-center justify-center">
-                <Users className="w-6 h-6 text-primary-container" />
-              </div>
-              <div>
-                <span className="block text-xs font-semibold text-outline uppercase tracking-wider">Customers in Line</span>
-                <span className="text-2xl font-bold text-primary">{waitingQueue.length} Waiting</span>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-sm">
+              <span className="block text-xs font-semibold text-outline uppercase tracking-wider">Customers in Line</span>
+              <span className="text-2xl font-bold text-primary">{waitingQueue.length} Waiting</span>
             </div>
-            <div className="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6 text-green-600" />
-              </div>
-              <div>
-                <span className="block text-xs font-semibold text-outline uppercase tracking-wider">Delivered Services</span>
-                <span className="text-2xl font-bold text-green-700">{servedCount} Completed</span>
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-sm flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-secondary-container/20 flex items-center justify-center">
-                <Activity className="w-6 h-6 text-secondary" />
-              </div>
-              <div>
-                <span className="block text-xs font-semibold text-outline uppercase tracking-wider">Average Handling</span>
-                <span className="text-2xl font-bold text-secondary">{formatHandling(avgHandlingSeconds)}</span>
-              </div>
+            <div className="bg-white rounded-2xl p-5 border border-outline-variant/30 shadow-sm">
+              <span className="block text-xs font-semibold text-outline uppercase tracking-wider">Served Today</span>
+              <span className="text-2xl font-bold text-green-700">{servedCount} Completed</span>
             </div>
           </div>
 
@@ -628,17 +570,16 @@ useEffect(() => {
               <div>
                 <div className="flex justify-between items-start pb-4 border-b border-outline-variant/30 w-full mb-6">
                   <div>
-                    <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                      <Radio className="w-4 h-4 text-green-500 animate-pulse" />
-                      Active Caller Panel
-                    </h3>
+                    <h3 className="text-lg font-bold text-primary">Counter Panel</h3>
                     <p className="text-xs text-on-surface-variant font-medium mt-0.5">
                       {assignedCounter ? `${assignedCounter.name} virtual call console` : 'No active counter assigned'}
                     </p>
                   </div>
-                  <span className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full ${servingTicket ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600'}`}>
-                    {servingTicket ? 'Serving' : 'Idle'}
-                  </span>
+                  {servingTicket && (
+                    <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-green-100 text-green-800">
+                      Serving
+                    </span>
+                  )}
                 </div>
 
                 {!assignedCounter && (
@@ -683,7 +624,7 @@ useEffect(() => {
                       <div className="w-14 h-14 bg-surface-container border border-outline-variant/30 rounded-full flex items-center justify-center mb-4">
                         <Users className="w-6 h-6 text-outline" />
                       </div>
-                      <h4 className="font-bold text-primary text-sm mb-1">Server Console Vacant</h4>
+                      <h4 className="font-bold text-primary text-sm mb-1">Ready for the next customer</h4>
                       <p className="text-[11px] text-on-surface-variant font-semibold">
                         {assignedCounter ? `No customer is currently called to ${assignedCounter.name}.` : 'No customer is currently being served.'}
                       </p>
@@ -699,7 +640,6 @@ useEffect(() => {
                   disabled={!assignedCounter || isCalling}
                   className="py-3 px-4 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5" />
                   <span>Call Next</span>
                 </button>
                 <button
