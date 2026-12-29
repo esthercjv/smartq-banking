@@ -54,7 +54,6 @@ const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 const [loading, setLoading] = useState(true);
 const [searchQuery, setSearchQuery] = useState('');
 const [activeFilter, setActiveFilter] = useState<'all' | 'waiting' | 'serving'>('all');
-const [autoRefresh, setAutoRefresh] = useState(true);
 const [highlightedTickets, setHighlightedTickets] = useState<Record<string, boolean>>({});
 const [reloadPulse, setReloadPulse] = useState(false);
 
@@ -65,7 +64,6 @@ const [nowServing, setNowServing] = useState<string | null>(null);
 const [servingService, setServingService] = useState<string | null>(null);
 const [servingUserId, setServingUserId] = useState<string | null>(null);
 const [waitingCount, setWaitingCount] = useState(0);
-const [avgWait, setAvgWait] = useState<number | null>(null);
 
 const [userEmail, setUserEmail] = useState('');
 const namePrefix = userEmail ? userEmail.split('@')[0] : '';
@@ -207,22 +205,6 @@ const loadLiveData = async () => {
     }
   }
 
-  // Real average wait time from actual data
-  const avgData: any[] | null = customerMode
-    ? snap.filter((r: any) => r.status === 'waiting')
-    : (await supabase
-        .from('queues')
-        .select('estimated_wait')
-        .eq('status', 'waiting')
-        .gte('created_at', startOfTodayStr)).data;
-
-  if (avgData && avgData.length > 0) {
-    const avg = avgData.reduce((sum, r) => sum + (r.estimated_wait || 0), 0) / avgData.length;
-    setAvgWait(Math.round(avg));
-  } else {
-    setAvgWait(null);
-  }
-
   // Counter overview: every row from the counters table, joined with the
   // queue row currently being served at that counter (status = 'serving').
   // Staff names are attached for staff/manager/admin views only.
@@ -300,8 +282,6 @@ useEffect(() => {
 
 // Real-time subscription to the queues table
 useEffect(() => {
-  if (!autoRefresh) return;
-
   const channel = supabase
     .channel('status-monitor-live')
     .on('postgres_changes', {
@@ -322,7 +302,7 @@ useEffect(() => {
     clearInterval(interval);
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [autoRefresh]);
+}, []);
 
    if (loading) return (
     <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
@@ -644,22 +624,6 @@ const handleLogout = async () => {
         </h2>
         
         <div className="flex items-center gap-6">
-          {/* Dynamic Auto-Refresh Indicator Switch */}
-          <div className="flex items-center gap-3 bg-[#f3f3f3] px-3 py-1.5 rounded-full border border-[#c5c6cf]">
-            <span className="text-[10px] text-[#44464e] uppercase font-bold tracking-wider">
-              Auto-Refresh
-            </span>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input 
-                type="checkbox" 
-                checked={autoRefresh}
-                onChange={(e) => setAutoRefresh(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-8 h-4 bg-[#c5c6cf] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-[#755b00]" />
-            </label>
-          </div>
-
           {isCustomerView ? (
             <NotificationBell buttonClassName="relative p-2 text-on-surface-variant hover:text-secondary transition-colors rounded-lg cursor-pointer" />
           ) : userRole === 'staff' ? (
@@ -720,10 +684,6 @@ const handleLogout = async () => {
               <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 text-center min-w-[124px] flex-1 md:flex-none">
                 <p className="text-white/60 text-[10px] font-bold uppercase tracking-wider">In Line Waiting</p>
                 <p className="text-[#fed977] text-3xl font-extrabold mt-1">{waitingCount}</p>
-              </div>
-              <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 text-center min-w-[124px] flex-1 md:flex-none">
-                <p className="text-white/60 text-[10px] font-bold uppercase tracking-wider">Avg. Response</p>
-                <p className="text-white text-3xl font-extrabold mt-1">{avgWait !== null ? `${avgWait}m` : '—'}</p>
               </div>
             </div>
           </div>
@@ -820,15 +780,15 @@ const handleLogout = async () => {
                               isHighlighted 
                                 ? 'bg-[#fed977]/20 border-l-4 border-l-[#755b00]' 
                                 : isCustomerView && isOwnTicket(item)
-                                  ? 'bg-secondary-container/20 border-l-4 border-l-[#755b00]'
+                                  ? 'bg-[#fed977]/15 border-l-4 border-l-[#755b00]'
                                   : index % 2 === 1 ? 'bg-[#f3f3f3] hover:bg-neutral-200/50' : 'bg-white hover:bg-neutral-50'
                             }`}
                           >
                             <td className="px-6 py-4 font-extrabold text-[#00081e] font-mono">
                               {item.ticket_number}
                               {isCustomerView && isOwnTicket(item) && (
-                                <span className="ml-2 text-[9px] font-bold bg-secondary-container text-[#584400] px-1.5 py-0.5 rounded">
-                                  YOUR TICKET
+                                <span className="ml-2 align-middle text-[9px] font-bold bg-[#fed977] text-[#584400] px-2 py-0.5 rounded-full">
+                                  Your ticket
                                 </span>
                               )}
                             </td>
@@ -857,7 +817,11 @@ const handleLogout = async () => {
                     ) : (
                       <tr>
                         <td colSpan={4} className="px-6 py-12 text-center text-xs text-[#75777f] font-semibold">
-                          No matching tickets in active line. Try clearing search.
+                          {searchQuery.trim().length > 0
+                            ? 'No tickets match your search.'
+                            : activeFilter === 'serving'
+                              ? 'No one is being served right now.'
+                              : 'No one is waiting right now.'}
                         </td>
                       </tr>
                     )}
