@@ -68,26 +68,6 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
 
       const ticket = data && data.length > 0 ? data[0] : null;
 
-      // Detect cancellation: a previously active ticket no longer appears.
-      const prevTicket = lastActiveTicketRef.current;
-      if (prevTicket && (!ticket || ticket.id !== prevTicket.id)) {
-        addNotification({
-          key: `${prevTicket.id}:cancelled`,
-          type: 'error',
-          title: 'Ticket Cancelled',
-          message: `Your ticket ${prevTicket.ticket_number} has been cancelled.`,
-          createdAt: Date.now(),
-          read: false,
-        });
-        deviceAlert({
-          userId: uid,
-          key: `${prevTicket.id}:cancelled`,
-          title: 'Ticket Cancelled',
-          body: `Your ticket ${prevTicket.ticket_number} has been cancelled.`,
-        }).catch((err) => console.error('NotificationBell: device alert failed', err));
-        lastActiveTicketRef.current = null;
-      }
-
       if (!ticket) return;
 
       // If current ticket is cancelled, don't generate issued/almost/serving
@@ -100,6 +80,12 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
           createdAt: Date.now(),
           read: false,
         });
+        deviceAlert({
+          userId: uid,
+          key: `${ticket.id}:cancelled`,
+          title: 'Ticket Cancelled',
+          body: `Your ticket ${ticket.ticket_number} has been cancelled.`,
+        }).catch((err) => console.error('NotificationBell: device alert failed', err));
         lastActiveTicketRef.current = null;
         return;
       }
