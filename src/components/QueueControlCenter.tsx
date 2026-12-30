@@ -5,7 +5,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   Landmark, 
   Users, 
-  Clock
+  Clock,
+  Menu,
+  X
 } from 'lucide-react';
 import { QueueItem } from '../types';
 import StaffNotificationBell from './StaffNotificationBell';
@@ -33,6 +35,7 @@ export default function QueueControlCenter() {
   const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
   const [isCalling, setIsCalling] = useState(false);
   const [mismatchedServicesWarning, setMismatchedServicesWarning] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const showToast = (message: string, type: 'error' | 'success' = 'error') => {
     setToast({ message, type });
@@ -447,8 +450,24 @@ useEffect(() => {
   return (
     <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
 
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Side Navigation Shell */}
-      <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white">
+      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close navigation menu"
+          className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -463,7 +482,7 @@ useEffect(() => {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow">
+        <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
           <button
             type="button"
             onClick={() => navigate('/queue-control-center')}
@@ -501,24 +520,32 @@ useEffect(() => {
       </aside>
 
       {/* Top Navigation Shell */}
-      <header className="fixed top-0 right-0 h-[60px] ml-[250px] w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-8 z-40">
-        <div className="flex items-center gap-4">
-          <span className="font-semibold text-lg text-primary tracking-tight">
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-semibold text-base sm:text-lg text-primary tracking-tight truncate">
             Queue Control Center
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <StaffNotificationBell buttonClassName="relative p-2 text-on-surface-variant hover:text-secondary rounded-lg cursor-pointer" />
 
-          <div className="h-8 w-[1px] bg-outline-variant/50" />
+          <div className="hidden sm:block h-8 w-[1px] bg-outline-variant/50" />
 
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="text-right hidden sm:block">
               <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{verifiedEmail ? verifiedEmail.split('@')[0] : ''}</span>
               <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">Staff</span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
               {verifiedEmail ? verifiedEmail.split('@')[0].charAt(0).toUpperCase() : ''}
             </div>
           </div>
@@ -526,7 +553,7 @@ useEffect(() => {
       </header>
 
       {/* Main Content Area */}
-      <main className="ml-[250px] pt-[80px] flex-grow min-h-screen p-8 bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 md:pt-[80px] bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -548,9 +575,9 @@ useEffect(() => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
 
             {/* Left Box: Caller Control Panel */}
-            <div className="lg:col-span-7 bg-white rounded-3xl p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between min-h-[360px]">
+            <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between min-h-[360px] min-w-0">
               <div>
-                <div className="flex justify-between items-start pb-4 border-b border-outline-variant/30 w-full mb-6">
+                <div className="flex justify-between items-start gap-3 pb-4 border-b border-outline-variant/30 w-full mb-6">
                   <div>
                     <h3 className="text-lg font-bold text-primary">Counter Panel</h3>
                     <p className="text-xs text-on-surface-variant font-medium mt-0.5">
@@ -588,10 +615,10 @@ useEffect(() => {
                     >
                       <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-full -mr-12 -mt-12 blur-2xl" />
                       <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#584400]">Now Serving Customer</span>
-                      <h4 className="text-6xl font-black text-[#0A1F44] tracking-wide font-sans mt-2 mb-4">
+                      <h4 className="text-4xl sm:text-5xl md:text-6xl font-black text-[#0A1F44] tracking-wide font-sans mt-2 mb-4 break-all">
                         {servingTicket.ticketNumber}
                       </h4>
-                      <p className="font-bold text-primary text-sm mb-1">{servingTicket.customerName}</p>
+                      <p className="font-bold text-primary text-sm mb-1 break-words">{servingTicket.customerName}</p>
                       <span className="text-[11px] font-semibold text-[#584400]/80 lowercase italic block">
                         Category: {servingTicket.serviceType}
                       </span>
@@ -620,21 +647,21 @@ useEffect(() => {
                 <button
                   onClick={handleCallNext}
                   disabled={!assignedCounter || isCalling}
-                  className="py-3 px-4 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="min-h-[44px] py-3 px-4 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>Call Next</span>
                 </button>
                 <button
                   onClick={handleCompleteCurrent}
                   disabled={!servingTicket}
-                  className="py-3 px-4 bg-green-600 hover:bg-green-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="min-h-[44px] py-3 px-4 bg-green-600 hover:bg-green-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>Complete</span>
                 </button>
                 <button
                   onClick={handleNoShowCurrent}
                   disabled={!servingTicket}
-                  className="py-3 px-4 border border-outline-variant text-[#584400] hover:bg-surface-container text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="min-h-[44px] py-3 px-4 border border-outline-variant text-[#584400] hover:bg-surface-container text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <span>No Show</span>
                 </button>
@@ -642,7 +669,7 @@ useEffect(() => {
             </div>
 
             {/* Right Box: Waiting Queue List */}
-            <div className="lg:col-span-5 bg-white rounded-3xl p-8 border border-outline-variant/40 shadow-sm flex flex-col min-h-[360px]">
+            <div className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-8 border border-outline-variant/40 shadow-sm flex flex-col min-h-[360px] min-w-0">
               <h3 className="font-bold text-primary text-base pb-4 border-b border-outline-variant/30 flex items-center gap-2 mb-4">
                 <Clock className="w-4 h-4 text-secondary" />
                 Line Wait Queue
@@ -659,13 +686,13 @@ useEffect(() => {
                     const elapsedSeconds = Math.max(0, Math.floor((Date.now() - new Date(item.createdAt).getTime()) / 1000));
                     const isOverdue = item.estimatedWaitMinutes != null && elapsedSeconds > item.estimatedWaitMinutes * 60;
                     return (
-                      <div key={item.id} className="flex justify-between items-center p-3.5 bg-[#F8F9FA] rounded-2xl border border-outline-variant/35 ring-1 ring-black/[2%]">
-                        <div className="flex items-center gap-4">
-                          <div className="w-11 h-11 bg-white border border-outline-variant/35 rounded-xl flex items-center justify-center font-bold text-primary font-sans text-xs shadow-inner">
+                      <div key={item.id} className="flex justify-between items-center gap-3 p-3.5 bg-[#F8F9FA] rounded-2xl border border-outline-variant/35 ring-1 ring-black/[2%]">
+                        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                          <div className="w-11 h-11 shrink-0 bg-white border border-outline-variant/35 rounded-xl flex items-center justify-center font-bold text-primary font-sans text-xs shadow-inner">
                             {item.ticketNumber}
                           </div>
-                          <div>
-                            <h4 className="font-bold text-primary text-xs">{item.customerName}</h4>
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-primary text-xs truncate">{item.customerName}</h4>
                             <span className="text-[10px] text-on-surface-variant font-semibold block">{item.arrivalTime}</span>
                           </div>
                         </div>
@@ -695,7 +722,7 @@ useEffect(() => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-white text-xs font-semibold bg-red-600"
+                className="fixed bottom-6 right-6 z-50 max-w-[calc(100vw-3rem)] px-4 py-3 rounded-xl shadow-lg text-white text-xs font-semibold bg-red-600"
               >
                 {toast.message}
               </motion.div>

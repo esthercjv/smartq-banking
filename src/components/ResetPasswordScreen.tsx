@@ -67,9 +67,9 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A1F44] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#0A1F44] flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-[440px]">
-        <div className="bg-white rounded-2xl p-8 shadow-xl border border-white/10">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-xl border border-white/10">
           {isDone ? (
             <div className="text-center space-y-4 py-4">
               <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto" />

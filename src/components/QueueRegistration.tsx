@@ -9,7 +9,9 @@ import {
   ArrowRight, 
   ArrowLeft, 
   User as UserIcon, 
-  Phone
+  Phone,
+  Menu,
+  X
 } from 'lucide-react';
 import { predictWaitMinutes } from '../ml/waitTimeModel';
 
@@ -28,6 +30,7 @@ export default function QueueRegistration() {
   const [serviceOptions, setServiceOptions] = useState<{ id: string; name: string; code: string | null; base_wait_minutes: number | null; description: string | null }[]>([]);
   const [loadingServices, setLoadingServices] = useState<boolean>(true);
   const [activeTicketGuard, setActiveTicketGuard] = useState<{ ticket_number: string; status: string } | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const userEmail = localStorage.getItem('userEmail') || '';
   const namePrefix = userEmail.split('@')[0];
 
@@ -202,8 +205,24 @@ export default function QueueRegistration() {
   return (
     <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
       
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Side Navigation Shell */}
-      <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform -translate-x-full md:translate-x-0">
+      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close navigation menu"
+          className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -218,7 +237,7 @@ export default function QueueRegistration() {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow">
+        <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
           <button 
             type="button"
             onClick={() => navigate('/customer-dashboard')}
@@ -272,14 +291,22 @@ export default function QueueRegistration() {
       </aside>
 
       {/* Top Navigation Shell */}
-      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
-        <div className="flex items-center gap-4">
-          <span className="font-semibold text-lg text-primary tracking-tight">
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-semibold text-base sm:text-lg text-primary tracking-tight truncate">
             Register for Queue
           </span>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <NotificationBell />
 
           <div className="h-8 w-[1px] bg-outline-variant/50" />
@@ -297,11 +324,11 @@ export default function QueueRegistration() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="md:ml-[250px] pt-[80px] flex-grow min-h-screen p-4 md:p-8 bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-[800px] mx-auto bg-surface-container-lowest rounded-3xl p-8 shadow-sm border border-outline-variant/60 relative overflow-hidden"
+          className="max-w-[800px] mx-auto bg-surface-container-lowest rounded-3xl p-5 sm:p-8 shadow-sm border border-outline-variant/60 relative overflow-hidden"
         >
           {/* Wizard Steps */}
           <div className="flex items-center justify-between mb-8 pb-6 border-b border-outline-variant/60">
@@ -309,7 +336,7 @@ export default function QueueRegistration() {
               { num: 1, label: 'Select Service' },
               { num: 2, label: 'Verify & Ticket' }
             ].map((step, idx, arr) => (
-              <div key={step.num} className="flex items-center gap-3 flex-1 last:flex-initial">
+              <div key={step.num} className="flex items-center gap-2 sm:gap-3 flex-1 last:flex-initial min-w-0">
                 <div className={`w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center transition-all ${
                   regStep === step.num
                     ? 'bg-secondary-container border border-secondary text-[#584400] scale-[1.05]'
@@ -319,7 +346,7 @@ export default function QueueRegistration() {
                 }`}>
                   {regStep > step.num ? '✓' : step.num}
                 </div>
-                <span className={`text-xs font-bold ${regStep === step.num ? 'text-primary' : 'text-outline'}`}>
+                <span className={`text-[11px] sm:text-xs font-bold leading-tight ${regStep === step.num ? 'text-primary' : 'text-outline'}`}>
                   {step.label}
                 </span>
                 {idx < arr.length - 1 && (
@@ -398,7 +425,7 @@ export default function QueueRegistration() {
                     type="button"
                     onClick={handleNextStepFromService}
                     disabled={!currentSelectedService || !!activeTicketGuard}
-                    className="px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto justify-center min-h-[44px] px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <span>Proceed to Details</span>
                     <ArrowRight className="w-4 h-4" />
@@ -443,7 +470,7 @@ export default function QueueRegistration() {
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="Full name"
-                          className="px-3 py-2 rounded-lg border border-amber-500/30 bg-white text-xs text-primary"
+                          className="px-3 py-2 min-h-[44px] rounded-lg border border-amber-500/30 bg-white text-xs text-primary"
                         />
                       )}
                       {!phoneNumber && (
@@ -452,7 +479,7 @@ export default function QueueRegistration() {
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
                           placeholder="Phone number (9-15 digits, + allowed)"
-                          className="px-3 py-2 rounded-lg border border-amber-500/30 bg-white text-xs text-primary"
+                          className="px-3 py-2 min-h-[44px] rounded-lg border border-amber-500/30 bg-white text-xs text-primary"
                         />
                       )}
                     </div>
@@ -478,7 +505,7 @@ export default function QueueRegistration() {
                             setSubmitError(err.message);
                           }
                         }}
-                        className="px-4 py-2 bg-secondary-container text-[#584400] hover:bg-secondary hover:text-on-secondary font-bold text-xs rounded-lg"
+                        className="px-4 py-2 min-h-[44px] bg-secondary-container text-[#584400] hover:bg-secondary hover:text-on-secondary font-bold text-xs rounded-lg"
                       >
                         Save details
                       </button>
@@ -486,22 +513,22 @@ export default function QueueRegistration() {
                   </div>
                 )}
 
-                <div className="bg-surface-container border border-outline-variant/60 rounded-2xl p-6 space-y-4">
-                  <div className="flex justify-between pb-3 border-b border-outline-variant/40">
+                <div className="bg-surface-container border border-outline-variant/60 rounded-2xl p-4 sm:p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-3 border-b border-outline-variant/40">
                     <span className="text-xs text-outline font-bold">Selected Banking Service</span>
-                    <span className="text-xs font-bold text-primary">{currentSelectedService.name}</span>
+                    <span className="text-xs font-bold text-primary break-words">{currentSelectedService.name}</span>
                   </div>
-                  <div className="flex justify-between pb-3 border-b border-outline-variant/40">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-3 border-b border-outline-variant/40">
                     <span className="text-xs text-outline font-bold">Register Candidate</span>
-                    <div className="text-right">
-                      <span className="text-xs font-bold text-primary block">{fullName || 'Not set'}</span>
+                    <div className="text-left sm:text-right min-w-0">
+                      <span className="text-xs font-bold text-primary block break-words">{fullName || 'Not set'}</span>
                       <span className="text-[10px] text-outline font-medium">From your account profile</span>
                     </div>
                   </div>
-                  <div className="flex justify-between pb-3 border-b border-outline-variant/40">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-3 border-b border-outline-variant/40">
                     <span className="text-xs text-outline font-bold">Verified Contact</span>
-                    <div className="text-right">
-                      <span className="text-xs font-bold text-primary block">{phoneNumber || 'Not set'}</span>
+                    <div className="text-left sm:text-right min-w-0">
+                      <span className="text-xs font-bold text-primary block break-words">{phoneNumber || 'Not set'}</span>
                       <span className="text-[10px] text-outline font-medium">From your account profile</span>
                     </div>
                   </div>
@@ -540,11 +567,11 @@ export default function QueueRegistration() {
                   )}
                 </div>
 
-                <div className="flex justify-between pt-4 border-t border-outline-variant/40">
+                <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-4 border-t border-outline-variant/40">
                   <button
                     type="button"
                     onClick={() => setRegStep(1)}
-                    className="px-5 py-3 border border-outline-variant/60 text-outline font-bold text-xs rounded-xl flex items-center gap-1.5 hover:bg-surface-container transition-all cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-3 border border-outline-variant/60 text-outline font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 hover:bg-surface-container transition-all cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back to Service</span>
@@ -553,7 +580,7 @@ export default function QueueRegistration() {
                     type="button"
                     onClick={handleIssueTicket}
                     disabled={isSubmitting || !fullName || !phoneNumber || !currentSelectedService || !!activeTicketGuard}
-                    className="px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-full sm:w-auto justify-center min-h-[44px] px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span>{isSubmitting ? 'Issuing Ticket...' : 'Issue Virtual Ticket'}</span>
                   </button>

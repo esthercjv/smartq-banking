@@ -7,6 +7,8 @@ import {
   Landmark, 
   CheckCircle2,
   Armchair,
+  Menu,
+  X,
 } from 'lucide-react';
 
 export default function CustomerDashboard() {
@@ -19,6 +21,7 @@ export default function CustomerDashboard() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [liveNowServing, setLiveNowServing] = useState<{
     number: string;
     counter: string;
@@ -366,8 +369,24 @@ export default function CustomerDashboard() {
   return (
     <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
 
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Side Navigation Shell */}
-      <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform -translate-x-full md:translate-x-0">
+      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close navigation menu"
+          className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -382,7 +401,7 @@ export default function CustomerDashboard() {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow">
+        <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
           <button
             type="button"
             onClick={() => navigate('/customer-dashboard')}
@@ -436,8 +455,16 @@ export default function CustomerDashboard() {
       </aside>
 
       {/* Top Navigation Shell */}
-      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-end items-center px-4 md:px-8 z-40">
-        <div className="flex items-center gap-4">
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(true)}
+          aria-label="Open navigation menu"
+          className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors cursor-pointer"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <div className="flex items-center gap-2 sm:gap-4">
           <NotificationBell />
 
           <div className="h-8 w-[1px] bg-outline-variant/50" />
@@ -459,7 +486,7 @@ export default function CustomerDashboard() {
       </header>
 
       {/* Main Content Workspace */}
-     <main className="md:ml-[250px] pt-[80px] flex-grow min-h-screen p-4 md:p-8 md:pt-[100px] bg-[#F2F2F2]">
+     <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 lg:pt-[100px] bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -468,7 +495,7 @@ export default function CustomerDashboard() {
           {/* Page Title Row */}
           <div className="mb-6 flex justify-between items-end">
             <div>
-              <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">My Dashboard</h2>
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-primary">My Dashboard</h2>
               <p className="text-on-surface-variant text-sm font-medium mt-1">
                 Welcome back! Here is your current queue status.
               </p>
@@ -518,7 +545,7 @@ export default function CustomerDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 mb-8 items-stretch">
 
             {/* Live Queue Display */}
-            <div className="lg:col-span-6 bg-primary-container rounded-3xl p-8 shadow-xl flex flex-col justify-between relative overflow-hidden group min-h-[300px]">
+            <div className="lg:col-span-6 bg-primary-container rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col justify-between relative overflow-hidden group min-h-[300px]">
               <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/15 rounded-full -mr-24 -mt-24 blur-3xl group-hover:scale-110 transition-transform duration-700" />
 
               {liveNowServing ? (
@@ -528,7 +555,7 @@ export default function CustomerDashboard() {
                       <span className="text-secondary-fixed text-xs font-bold tracking-[0.2em] uppercase">
                         Now Serving
                       </span>
-                      <div className="text-8xl font-black text-surface-container-lowest mt-2 tracking-tighter hover:scale-105 transition-transform origin-left font-sans">
+                      <div className="text-5xl sm:text-6xl md:text-8xl font-black text-surface-container-lowest mt-2 tracking-tighter hover:scale-105 transition-transform origin-left font-sans">
                         {liveNowServing.number}
                       </div>
                     </div>
@@ -542,9 +569,9 @@ export default function CustomerDashboard() {
                   </div>
 
                   <div className="border-t border-on-primary-container/35 pt-6 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 mt-8">
-                    <div className="flex items-center gap-3">
-                      <Armchair className="w-5 h-5 text-secondary-container" />
-                      <p className="text-surface-container-lowest font-semibold text-lg">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Armchair className="w-5 h-5 text-secondary-container shrink-0" />
+                      <p className="text-surface-container-lowest font-semibold text-base sm:text-lg break-words min-w-0">
                         {liveNowServing.counter}{liveNowServing.service ? ' — ' : ''}{liveNowServing.service ? <span className="text-secondary-fixed">{liveNowServing.service}</span> : null}
                       </p>
                     </div>
@@ -569,7 +596,7 @@ export default function CustomerDashboard() {
             </div>
 
             {/* My Queue Ticket */}
-            <div className="lg:col-span-4 bg-surface-container-lowest rounded-3xl p-8 shadow-[0px_10px_35px_rgba(0,0,0,0.03)] border border-outline-variant/60 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <div className="lg:col-span-4 bg-surface-container-lowest rounded-3xl p-5 sm:p-8 shadow-[0px_10px_35px_rgba(0,0,0,0.03)] border border-outline-variant/60 flex flex-col items-center justify-center text-center relative overflow-hidden">
               {!activeTicket ? (
                 <div className="flex flex-col items-center w-full">
                   <h3 className="text-xl font-bold text-primary mb-2">No Active Queue</h3>
@@ -602,7 +629,7 @@ export default function CustomerDashboard() {
                     <div className="absolute top-1/2 -right-3 w-6 h-6 bg-white rounded-full translate-y-[-50%]" />
 
                     <span className="text-[10px] text-[#584400] tracking-widest uppercase font-bold">Your Identifier</span>
-                    <span className="text-4xl font-extrabold text-[#0A1F44] tracking-wider font-sans my-2">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-[#0A1F44] tracking-wider font-sans my-2 break-all">
                       {activeTicket.number}
                     </span>
                     <div className="w-full border-t border-dashed border-[#584400]/25 my-2" />
@@ -623,7 +650,7 @@ export default function CustomerDashboard() {
                     type="button"
                     onClick={handleCancelTicket}
                     disabled={activeTicket.status !== 'waiting'}
-                    className="mt-6 text-xs font-bold text-outline hover:text-error transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="mt-6 px-4 py-2.5 text-xs font-bold text-outline hover:text-error transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     Cancel Virtual Ticket
                   </button>

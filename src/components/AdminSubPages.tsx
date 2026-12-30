@@ -33,6 +33,7 @@ import {
   UserX,
   AlertTriangle,
   X,
+  Menu,
   Check,
   Save,
   Info,
@@ -50,6 +51,25 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
   const navigate = useNavigate();
   const userRole = localStorage.getItem('userRole') || 'customer';
   const isAdmin = userRole === 'admin';
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const handleToggle = () => setMobileOpen(open => !open);
+    const handleClose = () => setMobileOpen(false);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('smartq:toggle-sidebar', handleToggle);
+    window.addEventListener('smartq:close-sidebar', handleClose);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('smartq:toggle-sidebar', handleToggle);
+      window.removeEventListener('smartq:close-sidebar', handleClose);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const closeMobile = () => setMobileOpen(false);
 
   const handleLogout = async () => {
   await supabase.auth.signOut();
@@ -62,9 +82,31 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
   navigate('/login');
 };
 
+  const overlay = mobileOpen ? (
+    <div
+      className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+      onClick={closeMobile}
+      aria-hidden="true"
+    />
+  ) : null;
+
+  const closeButton = (
+    <button
+      type="button"
+      onClick={closeMobile}
+      aria-label="Close navigation menu"
+      className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+    >
+      <X className="w-5 h-5" />
+    </button>
+  );
+
   if (userRole === 'customer') {
     return (
-      <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white font-sans">
+      <>
+      {overlay}
+      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        {closeButton}
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -79,7 +121,7 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow">
+        <nav className="flex flex-col gap-2 flex-grow" onClick={closeMobile}>
           <button 
             type="button"
             onClick={() => navigate('/customer-dashboard')}
@@ -141,12 +183,16 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
           </div>
         </nav>
       </aside>
+      </>
     );
   }
 
   if (userRole === 'staff') {
     return (
-      <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white font-sans">
+      <>
+      {overlay}
+      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        {closeButton}
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -161,7 +207,7 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow">
+        <nav className="flex flex-col gap-2 flex-grow" onClick={closeMobile}>
           <button 
             type="button"
             onClick={() => navigate('/queue-control-center')}
@@ -203,12 +249,16 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
           </div>
         </nav>
       </aside>
+      </>
     );
   }
 
   // manager or admin
   return (
-    <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white font-sans">
+    <>
+    {overlay}
+    <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      {closeButton}
       <div className="mb-8 px-2 flex flex-col gap-1">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -223,7 +273,7 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
         </p>
       </div>
 
-      <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-1">
+      <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-1" onClick={closeMobile}>
         <button 
           onClick={() => navigate('/admin-dashboard')}
           className={`flex items-center gap-2.5 p-2 rounded-lg font-medium text-xs text-left transition-all ${
@@ -305,6 +355,7 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
         </div>
       </nav>
     </aside>
+    </>
   );
 }
 
@@ -323,9 +374,19 @@ export function AdminLayout({ title, description, hidePageHeading = false, child
 
   return (
     <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
-      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
-        <span className="font-semibold text-lg text-primary tracking-tight">{title}</span>
-        <div className="flex items-center gap-3">
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center gap-2 px-4 md:px-8 z-40">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('smartq:toggle-sidebar'))}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-semibold text-base sm:text-lg text-primary tracking-tight truncate">{title}</span>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {userRole === 'customer' ? (
             <NotificationBell />
           ) : userRole === 'staff' ? (
@@ -333,20 +394,20 @@ export function AdminLayout({ title, description, hidePageHeading = false, child
           ) : (
             <ManagementNotificationBell role={userRole === 'admin' ? 'admin' : 'manager'} />
           )}
-          <div className="text-right">
+          <div className="text-right hidden sm:block">
             <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{namePrefix}</span>
             <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">{userRole}</span>
           </div>
-          <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
             {namePrefix.charAt(0).toUpperCase()}
           </div>
         </div>
       </header>
 
-      <main className="md:ml-[250px] flex-grow min-h-screen p-4 pt-[80px] md:p-8 md:pt-[84px] bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] flex-grow min-h-screen min-w-0 p-4 pt-[80px] md:p-8 md:pt-[80px] lg:pt-[84px] bg-[#F2F2F2]">
         <div className="pb-6 border-b border-outline-variant/30 mb-8">
           {!hidePageHeading && (
-            <h2 className="font-serif text-3xl font-semibold leading-tight text-primary">{title}</h2>
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-primary">{title}</h2>
           )}
           <p className="text-sm text-on-surface-variant font-medium mt-1">{description}</p>
         </div>
@@ -867,7 +928,7 @@ export function AnalyticsScreen() {
 
           {/* Toast Notification */}
           {exportToast && (
-            <div className="fixed bottom-6 right-6 z-50 bg-[#00081e] text-white border border-secondary px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-2.5 font-bold text-xs animate-bounce">
+            <div className="fixed bottom-6 right-6 z-50 max-w-[calc(100vw-3rem)] bg-[#00081e] text-white border border-secondary px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-2.5 font-bold text-xs animate-bounce">
               <Sparkles className="w-4 h-4 text-secondary-container" />
               <span>{exportToast}</span>
             </div>
@@ -1145,14 +1206,14 @@ export function AnalyticsScreen() {
 
           {/* Row 4: Performance Summary Table */}
           <div className="bg-white rounded-2xl border border-outline-variant/30 shadow-sm overflow-hidden text-on-surface">
-            <div className="p-6 pb-4 flex justify-between items-center border-b border-outline-variant/10">
+            <div className="p-4 sm:p-6 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant/10">
               <div>
                 <h3 className="text-base font-extrabold text-primary">Performance Summary by Service Type</h3>
                 <p className="text-xs text-on-surface-variant mt-0.5 font-medium">Service level agreement indexes for the selected period</p>
               </div>
               <button 
                 onClick={handleExport}
-                className="flex items-center gap-2 bg-[#F2F2F2] hover:bg-surface-container text-xs font-bold text-primary px-4 py-2.5 rounded-xl border border-outline-variant/30 transition-colors shadow-sm cursor-pointer"
+                className="flex items-center justify-center gap-2 bg-[#F2F2F2] hover:bg-surface-container text-xs font-bold text-primary px-4 py-2.5 min-h-[44px] rounded-xl border border-outline-variant/30 transition-colors shadow-sm cursor-pointer w-full sm:w-auto shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -1160,7 +1221,7 @@ export function AnalyticsScreen() {
             </div>
             
             <div className="overflow-x-auto font-sans">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[#0a1f44] text-white font-bold uppercase tracking-wider font-sans">
                     <th className="px-6 py-4">Service Category</th>
@@ -1545,7 +1606,7 @@ export function ReportsScreen() {
         <div className="space-y-8 max-w-6xl w-full pb-10">
 
           {/* Report Generator Module */}
-          <section className="bg-white p-6 rounded-xl border border-outline-variant/30 shadow-[0px_4px_12px_rgba(0,0,0,0.02)] flex flex-col gap-6">
+          <section className="bg-white p-4 sm:p-6 rounded-xl border border-outline-variant/30 shadow-[0px_4px_12px_rgba(0,0,0,0.02)] flex flex-col gap-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <h4 className="text-sm font-extrabold text-primary uppercase tracking-wide">Generate New Report</h4>
               </div>
@@ -1643,7 +1704,7 @@ export function ReportsScreen() {
                 <button 
                   onClick={handleGenerateReport}
                   disabled={isGenerating}
-                  className="bg-[#fed977] text-[#241a00] px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#ffe08f] hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait"
+                  className="w-full sm:w-auto min-h-[44px] bg-[#fed977] text-[#241a00] px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#ffe08f] hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait"
                 >
                   {isGenerating ? (
                     <>
@@ -1664,7 +1725,7 @@ export function ReportsScreen() {
                 <button 
                   onClick={handleExportCsv}
                   disabled={!result || isGenerating}
-                  className="bg-[#0a1f44] text-white px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[44px] bg-[#0a1f44] text-white px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                 >
                   <span>Export CSV</span>
                 </button>
@@ -1672,7 +1733,7 @@ export function ReportsScreen() {
                 <button 
                   onClick={handleExportPdf}
                   disabled={!result || isGenerating}
-                  className="text-primary hover:bg-slate-100 border border-outline-variant/65 px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[44px] text-primary hover:bg-slate-100 border border-outline-variant/65 px-6 py-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                 >
                   <span>Export PDF</span>
                 </button>
@@ -1683,7 +1744,7 @@ export function ReportsScreen() {
           <section id="report-print-area" className="bg-white rounded-xl border border-outline-variant/30 shadow-[0px_4px_12px_rgba(0,0,0,0.02)] overflow-hidden">
             
             {/* Result Header */}
-            <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div>
                   <h4 className="text-sm font-extrabold text-primary uppercase tracking-wide">{reportType}</h4>
@@ -1703,7 +1764,7 @@ export function ReportsScreen() {
               ) : result.totalTickets === 0 ? (
                 <p className="p-10 text-center text-xs font-bold text-on-surface-variant">No tickets found for this period.</p>
               ) : (
-                <table className="w-full text-left text-xs border-collapse font-sans">
+                <table className="w-full min-w-[640px] text-left text-xs border-collapse font-sans">
                   <thead className="bg-[#00081e] text-white">
                     <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                       {result.columns.map(col => (
@@ -1743,7 +1804,7 @@ export function ReportsScreen() {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.9 }}
-          className="fixed bottom-8 right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-sm"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-[calc(100vw-2rem)] sm:max-w-sm"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
           <span className="text-white leading-relaxed font-semibold">{toastMessage}</span>
@@ -2022,7 +2083,7 @@ export function CounterManagementScreen() {
             {/* Add Counter call to action */}
             <button 
               onClick={openCreateModal}
-              className="bg-[#fed977] text-[#241a00] font-bold py-2.5 px-6 rounded-lg text-xs shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto justify-center min-h-[44px] bg-[#fed977] text-[#241a00] font-bold py-2.5 px-6 rounded-lg text-xs shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Counter</span>
@@ -2104,14 +2165,14 @@ export function CounterManagementScreen() {
                   <div className="mt-6 pt-4 border-t border-slate-100 flex gap-3">
                     <button 
                       onClick={() => openEditModal(counter)}
-                      className="flex-1 py-2 text-[10px] font-bold border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer leading-none"
+                      className="flex-1 py-2 min-h-[44px] text-[10px] font-bold border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer leading-none"
                     >
                       <span>Edit</span>
                     </button>
                     
                     <button 
                       onClick={() => handleDeleteCounter(counter.id, counter.name)}
-                      className="flex-1 py-2 text-[10px] font-bold border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer leading-none"
+                      className="flex-1 py-2 min-h-[44px] text-[10px] font-bold border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer leading-none"
                     >
                       <span>Delete</span>
                     </button>
@@ -2130,7 +2191,7 @@ export function CounterManagementScreen() {
           <motion.div 
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100"
+            className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-slate-100"
           >
             {/* Modal Header */}
             <div className="bg-[#0a1f44] text-white px-6 py-4 flex justify-between items-center">
@@ -2258,7 +2319,7 @@ export function CounterManagementScreen() {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.9 }}
-          className="fixed bottom-8 right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-sm"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-[calc(100vw-2rem)] sm:max-w-sm"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
           <span className="text-white leading-relaxed font-semibold">{toastMessage}</span>
@@ -2514,7 +2575,7 @@ export function ServiceManagementScreen() {
             
             <button 
               onClick={openCreateModal}
-              className="bg-[#fed977] hover:bg-[#ffe08f] text-[#241a00] px-6 py-2.5 rounded-lg font-bold text-xs flex items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
+              className="w-full sm:w-auto justify-center min-h-[44px] bg-[#fed977] hover:bg-[#ffe08f] text-[#241a00] px-6 py-2.5 rounded-lg font-bold text-xs flex items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
             >
               <Plus className="w-4 h-4 text-[#241a00]" />
               <span>Add Service</span>
@@ -2556,7 +2617,7 @@ export function ServiceManagementScreen() {
           <div className="bg-white rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 overflow-hidden">
             
             {/* Table Control Header */}
-            <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider">Service Catalog</h3>
               
               {/* Search Control */}
@@ -2594,7 +2655,7 @@ export function ServiceManagementScreen() {
                   </span>
                 </div>
               ) : (
-                <table className="w-full text-left text-xs border-collapse font-sans">
+                <table className="w-full min-w-[640px] text-left text-xs border-collapse font-sans">
                   <thead className="bg-[#00081e] text-white">
                     <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                       <th className="px-6 py-4">Code</th>
@@ -2658,7 +2719,7 @@ export function ServiceManagementScreen() {
             </div>
 
             {/* Result count */}
-            <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-white">
+            <div className="px-4 sm:px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-white">
               <span className="text-xs text-on-surface-variant font-bold leading-none">
                 Showing {filteredServices.length} of {services.length} services
               </span>
@@ -2675,7 +2736,7 @@ export function ServiceManagementScreen() {
           <motion.div 
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100"
+            className="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-slate-100"
           >
             {/* Modal Header */}
             <div className="bg-[#0a1f44] text-white px-6 py-4 flex justify-between items-center">
@@ -2782,7 +2843,7 @@ export function ServiceManagementScreen() {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.9 }}
-          className="fixed bottom-8 right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-sm"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-[calc(100vw-2rem)] sm:max-w-sm"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
           <span className="text-white leading-relaxed font-semibold">{toastMessage}</span>
@@ -2907,7 +2968,7 @@ export function UserManagementScreen() {
             </p>
             <button
               onClick={loadUsers}
-              className="bg-[#fed977] hover:bg-[#ffe08f] text-[#241a00] px-6 py-2.5 rounded-lg font-bold text-xs flex items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
+              className="w-full sm:w-auto justify-center min-h-[44px] bg-[#fed977] hover:bg-[#ffe08f] text-[#241a00] px-6 py-2.5 rounded-lg font-bold text-xs flex items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Refresh Users</span>
@@ -2915,24 +2976,24 @@ export function UserManagementScreen() {
           </div>
 
           {/* Filters */}
-          <div className="bg-white rounded-xl p-5 border border-outline-variant/30 shadow-sm flex flex-wrap items-center gap-4">
-            <div className="flex-1 min-w-[240px] relative">
+          <div className="bg-white rounded-xl p-4 sm:p-5 border border-outline-variant/30 shadow-sm flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
+            <div className="w-full sm:flex-1 sm:min-w-[240px] min-w-0 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name or email..."
-                className="pl-9 pr-4 py-2 bg-[#f3f3f3] border-none rounded-lg text-xs font-semibold text-primary w-full focus:outline-none focus:ring-1 focus:ring-[#755b00]/30 placeholder:text-slate-400"
+                className="pl-9 pr-4 py-2 min-h-[44px] bg-[#f3f3f3] border-none rounded-lg text-xs font-semibold text-primary w-full focus:outline-none focus:ring-1 focus:ring-[#755b00]/30 placeholder:text-slate-400"
               />
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 w-full sm:w-auto sm:shrink-0">
               <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Role</span>
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="bg-[#f3f3f3] border border-outline-variant/45 rounded-lg px-3 py-1.5 text-xs font-bold text-primary outline-none cursor-pointer"
+                className="flex-1 sm:flex-none bg-[#f3f3f3] border border-outline-variant/45 rounded-lg px-3 py-1.5 min-h-[44px] text-xs font-bold text-primary outline-none cursor-pointer"
               >
                 <option>All Roles</option>
                 <option>admin</option>
@@ -2944,7 +3005,7 @@ export function UserManagementScreen() {
 
             <button
               onClick={() => { setSearchQuery(''); setSelectedRole('All Roles'); }}
-              className="p-1.5 border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 min-h-[44px] min-w-[44px] flex items-center justify-center border border-slate-200 hover:bg-slate-50 text-slate-500 rounded-lg transition-colors cursor-pointer self-end sm:self-auto"
               title="Clear Filters"
             >
               <Sliders className="w-4 h-4" />
@@ -2966,7 +3027,7 @@ export function UserManagementScreen() {
                   <p className="text-xs font-bold text-on-surface-variant">No users found.</p>
                 </div>
               ) : (
-                <table className="w-full text-left text-xs border-collapse font-sans">
+                <table className="w-full min-w-[640px] text-left text-xs border-collapse font-sans">
                   <thead className="bg-[#00081e] text-white">
                     <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                       <th className="px-6 py-4">User</th>
@@ -3092,7 +3153,7 @@ export function UserManagementScreen() {
         <motion.div
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="fixed bottom-8 right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-sm"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-[calc(100vw-2rem)] sm:max-w-sm"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
           <span className="text-white leading-relaxed font-semibold">{toastMessage}</span>
@@ -3323,7 +3384,7 @@ export function WaitTimePredictionScreen() {
             
             {/* Left Column: Form & Config (5 cols) */}
             <div className="lg:col-span-12 xl:col-span-5 flex flex-col gap-6">
-              <section className="bg-white rounded-xl p-6 shadow-sm border border-outline-variant/30">
+              <section className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-outline-variant/30">
                 <h3 className="font-semibold text-primary text-base mb-6">Queue Overview</h3>
                 
                 <div className="space-y-5">
@@ -3367,7 +3428,7 @@ export function WaitTimePredictionScreen() {
             {/* Right Column: Output visuals (7 cols) */}
             <div className="lg:col-span-12 xl:col-span-7">
               <section className="bg-white rounded-xl shadow-sm border border-outline-variant/30 overflow-hidden h-full flex flex-col justify-between">
-                <div className="p-8 flex-grow flex flex-col items-center justify-center text-center">
+                <div className="p-5 sm:p-8 flex-grow flex flex-col items-center justify-center text-center">
                   <p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest mb-2">Predicted Wait Time</p>
                   
                   {isCalculating ? (
@@ -3381,7 +3442,7 @@ export function WaitTimePredictionScreen() {
                     </div>
                   ) : (
                     <>
-                      <h2 className="text-[64px] font-extrabold text-[#00081e] leading-tight mb-2 font-sans">
+                      <h2 className="text-5xl sm:text-[64px] font-extrabold text-[#00081e] leading-tight mb-2 font-sans break-words">
                         {finalWaitTime} <span className="text-2xl font-medium text-[#44464e] font-sans">minutes</span>
                       </h2>
                       {/* Device-alert opt-in — customers with an active ticket only */}
@@ -3829,12 +3890,12 @@ export function SystemDataScreen() {
                   </span>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   {/* Reset Default configurations actions */}
                   <button 
                     type="button"
                     onClick={handleResetDefaults}
-                    className="px-5 py-2.5 text-xs font-bold border border-slate-200 text-slate-500 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="px-5 py-2.5 min-h-[44px] text-xs font-bold border border-slate-200 text-slate-500 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     Reset Defaults
                   </button>
@@ -3843,7 +3904,7 @@ export function SystemDataScreen() {
                   <button 
                     type="submit"
                     disabled={isSaving}
-                    className="px-6 py-2.5 text-xs font-bold bg-[#fed977] hover:bg-[#ffe08f] text-[#241a00] rounded-lg shadow-sm font-semibold flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                    className="px-6 py-2.5 min-h-[44px] text-xs font-bold bg-[#fed977] hover:bg-[#ffe08f] text-[#241a00] rounded-lg shadow-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                   >
                     {isSaving ? (
                       <span className="animate-spin text-sm block">◌</span>
@@ -3859,7 +3920,7 @@ export function SystemDataScreen() {
           </section>
 
           {/* Maintenance Sandbox section (fully preserve prior specs inside beautifully structured UI) */}
-          <section className="bg-white rounded-xl border border-rose-100 p-6 shadow-xs relative overflow-hidden">
+          <section className="bg-white rounded-xl border border-rose-100 p-4 sm:p-6 shadow-xs relative overflow-hidden">
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h4 className="text-xs font-black uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
@@ -3929,7 +3990,7 @@ export function SystemDataScreen() {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.9 }}
-          className="fixed bottom-8 right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-sm"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-[calc(100vw-2rem)] sm:max-w-sm"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
           <span className="text-white leading-relaxed font-semibold">{toastMessage}</span>
@@ -4086,7 +4147,7 @@ export function SystemIntegrationScreen() {
           </div>
 
           {/* 1. API Configuration Card */}
-          <section className="bg-white rounded-xl border border-outline-variant/30 p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.02)]">
+          <section className="bg-white rounded-xl border border-outline-variant/30 p-4 sm:p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.02)]">
             <div className="flex items-center gap-3 mb-6">
               <Link className="w-5 h-5 text-[#755b00]" />
               <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#755b00]">API Configuration</h3>
@@ -4174,8 +4235,8 @@ export function SystemIntegrationScreen() {
           </section>
 
           {/* 2. Database Status Card */}
-          <section className="bg-white rounded-xl border border-outline-variant/30 p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.02)]">
-            <div className="flex justify-between items-center mb-6">
+          <section className="bg-white rounded-xl border border-outline-variant/30 p-4 sm:p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.02)]">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
               <div className="flex items-center gap-3">
                 <Database className="w-5 h-5 text-[#755b00]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#755b00]">Database Status</h3>
@@ -4207,8 +4268,8 @@ export function SystemIntegrationScreen() {
           </section>
 
           {/* 3. ML Model Status Card */}
-          <section className="bg-white rounded-xl border border-outline-variant/30 p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.02)]">
-            <div className="flex justify-between items-center mb-6">
+          <section className="bg-white rounded-xl border border-outline-variant/30 p-4 sm:p-6 shadow-[0px_4px_12px_rgba(0,0,0,0.02)]">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
               <div className="flex items-center gap-3">
                 <Brain className="w-5 h-5 text-[#755b00]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#755b00]">ML Model Status</h3>
@@ -4255,21 +4316,21 @@ export function SystemIntegrationScreen() {
 
           {/* 4. Integration Logs Table Card */}
           <section className="bg-white rounded-xl border border-outline-variant/30 shadow-[0px_4px_12px_rgba(0,0,0,0.02)] overflow-hidden">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <Terminal className="w-5 h-5 text-[#755b00]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-widest text-[#755b00]">Integration Logs</h3>
               </div>
               <button 
                 onClick={handleDownloadLogs}
-                className="text-xs font-extrabold text-[#755b00] hover:underline cursor-pointer"
+                className="text-xs font-extrabold text-[#755b00] hover:underline cursor-pointer self-start sm:self-auto"
               >
                 Download Full Log (CSV)
               </button>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse font-sans">
+              <table className="w-full min-w-[640px] text-left text-xs border-collapse font-sans">
                 <thead className="bg-[#00081e] text-white">
                   <tr className="uppercase tracking-wider text-[10px] font-bold font-sans">
                     <th className="px-6 py-4">Timestamp</th>
@@ -4322,7 +4383,7 @@ export function SystemIntegrationScreen() {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.9 }}
-          className="fixed bottom-8 right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-sm"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 bg-[#0a1f44] text-[#fed977] text-xs font-bold px-5 py-4 rounded-xl shadow-2xl border border-white/10 z-50 flex items-center gap-3 max-w-[calc(100vw-2rem)] sm:max-w-sm"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
           <span className="text-white leading-relaxed font-semibold">{toastMessage}</span>

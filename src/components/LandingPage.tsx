@@ -82,7 +82,7 @@ export default function LandingPage() {
     >
       {/* Navigation Bar */}
       <header className="sticky top-0 z-30 bg-[#0A1F44] border-b-2 border-[#FED977]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center gap-x-10 gap-y-3">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-center gap-x-6 sm:gap-x-10 gap-y-3">
           <a
             href="#top"
             onClick={handleScrollToTop}
@@ -94,7 +94,7 @@ export default function LandingPage() {
 
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-6 sm:gap-8 font-sans text-[15px] font-medium text-[#DCE2EE]"
+            className="flex flex-wrap items-center gap-4 sm:gap-8 font-sans text-[15px] font-medium text-[#DCE2EE]"
           >
             <a
               href="#features"

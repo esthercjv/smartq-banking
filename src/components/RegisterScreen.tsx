@@ -94,7 +94,7 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
       </div>
 
       {/* Register Card */}
-      <div className="w-full bg-surface-container-lowest rounded-2xl p-8 sm:p-10 shadow-[0px_10px_40px_rgba(0,0,0,0.4)] border border-white/5 relative overflow-hidden">
+      <div className="w-full bg-surface-container-lowest rounded-2xl p-6 sm:p-10 shadow-[0px_10px_40px_rgba(0,0,0,0.4)] border border-white/5 relative overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-1 bg-secondary-container" />
 
         <h2 className="font-serif text-[24px] font-semibold leading-tight text-primary mb-5 text-center">Create Account</h2>

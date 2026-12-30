@@ -171,7 +171,7 @@ function AuthLayout({ children, isStaff }: AuthLayoutProps) {
       </div>
 
       {/* Right Form Area */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 relative z-10 self-center h-full min-h-screen">
+      <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative z-10 self-center h-full min-h-screen">
         <div className="absolute top-[-10%] right-[-10%] w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
         {children}
       </div>

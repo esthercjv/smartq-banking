@@ -8,7 +8,9 @@ import {
   Mail,
   Phone,
   Briefcase,
-  CheckCircle2
+  CheckCircle2,
+  Menu,
+  X
 } from 'lucide-react';
 import StaffNotificationBell from './StaffNotificationBell';
 import ManagementNotificationBell from './ManagementNotificationBell';
@@ -25,6 +27,7 @@ export default function MyProfile() {
   const [successMsg, setSuccessMsg] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
@@ -104,7 +107,15 @@ export default function MyProfile() {
   const renderSidebar = () => {
     if (userRole === 'customer') {
       return (
-        <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform -translate-x-full md:translate-x-0">
+        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="mb-8 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -119,7 +130,7 @@ export default function MyProfile() {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow">
+          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
             <button
               type="button"
               onClick={() => navigate('/customer-dashboard')}
@@ -174,7 +185,15 @@ export default function MyProfile() {
       );
     } else if (userRole === 'staff') {
       return (
-        <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform -translate-x-full md:translate-x-0">
+        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="mb-0 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3 mt-4 mb-4">
               <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -189,7 +208,7 @@ export default function MyProfile() {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow">
+          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
             <button
               type="button"
               onClick={() => navigate('/queue-control-center')}
@@ -221,7 +240,15 @@ export default function MyProfile() {
     } else {
       const isAdmin = userRole === 'admin';
       return (
-        <aside className="fixed left-0 top-0 h-full w-[250px] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform -translate-x-full md:translate-x-0">
+        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="mb-8 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-secondary-container rounded-lg flex items-center justify-center shadow-lg">
@@ -236,7 +263,7 @@ export default function MyProfile() {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-1">
+          <nav className="flex flex-col gap-1 flex-grow overflow-y-auto pr-1" onClick={() => setMobileNavOpen(false)}>
             <button
               type="button"
               onClick={() => navigate('/admin-dashboard')}
@@ -317,18 +344,34 @@ export default function MyProfile() {
   return (
     <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
 
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Dynamic Sidebar */}
       {renderSidebar()}
 
       {/* Top Navigation Shell */}
-      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
-        <div className="flex items-center gap-4">
-          <span className="font-semibold text-lg text-primary tracking-tight">
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-surface-container-lowest shadow-sm border-b border-outline-variant/65 flex justify-between items-center px-4 md:px-8 z-40">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-semibold text-base sm:text-lg text-primary tracking-tight truncate">
             My Profile
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           {!isCustomer && (
             isStaff ? (
               <StaffNotificationBell buttonClassName="p-2 text-on-surface-variant hover:text-secondary rounded-lg" />
@@ -355,11 +398,11 @@ export default function MyProfile() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="md:ml-[250px] pt-[80px] flex-grow min-h-screen p-4 md:p-8 bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-[650px] mx-auto bg-white rounded-3xl p-8 border border-outline-variant/40 shadow-sm"
+          className="max-w-[650px] mx-auto bg-white rounded-3xl p-5 sm:p-8 border border-outline-variant/40 shadow-sm"
         >
           <div className="border-b border-outline-variant/30 pb-4 mb-6">
             <h2 className="font-serif text-2xl font-semibold leading-tight text-primary">Personal Account Profile</h2>
@@ -471,7 +514,7 @@ export default function MyProfile() {
             <div className="flex justify-end pt-3">
               <button
                 type="submit"
-                className="px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl shadow-md active:scale-[0.98] transition-all cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl shadow-md active:scale-[0.98] transition-all cursor-pointer"
               >
                 Save Profile Changes
               </button>

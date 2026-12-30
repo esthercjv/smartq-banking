@@ -224,7 +224,7 @@ export default function StaffNotificationBell({ buttonClassName }: StaffNotifica
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 w-80 max-w-[90vw] bg-white rounded-xl shadow-xl border border-outline-variant/30 z-50 overflow-hidden"
+            className="fixed left-3 right-3 top-[68px] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-xl shadow-xl border border-outline-variant/30 z-50 overflow-hidden"
           >
             <div className="p-4 border-b border-outline-variant/20 flex justify-between items-center">
               <span className="font-bold text-primary text-sm">Notifications</span>

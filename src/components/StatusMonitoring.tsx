@@ -13,7 +13,9 @@ import {
   RefreshCw,
   Search,
   CheckCircle2,
-  ListFilter
+  ListFilter,
+  Menu,
+  X
 } from 'lucide-react';
 
 interface QueueRow {
@@ -47,6 +49,7 @@ const [searchQuery, setSearchQuery] = useState('');
 const [activeFilter, setActiveFilter] = useState<'all' | 'waiting' | 'serving'>('all');
 const [highlightedTickets, setHighlightedTickets] = useState<Record<string, boolean>>({});
 const [reloadPulse, setReloadPulse] = useState(false);
+const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
 // Live Supabase queue data
 const [queueItems, setQueueItems] = useState<QueueRow[]>([]);
@@ -349,7 +352,15 @@ const handleLogout = async () => {
 
     if (isCustomer) {
       return (
-        <aside className="fixed left-0 top-0 h-full w-[250px] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform -translate-x-full md:translate-x-0">
+        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="mb-8 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-[#fed977] rounded-none flex items-center justify-center shadow-lg">
@@ -364,7 +375,7 @@ const handleLogout = async () => {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow">
+          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
             <button 
               type="button"
               onClick={() => navigate('/customer-dashboard')}
@@ -420,7 +431,15 @@ const handleLogout = async () => {
 
     if (isStaff) {
       return (
-        <aside className="fixed left-0 top-0 h-full w-[250px] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform -translate-x-full md:translate-x-0">
+        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="mb-8 px-2 flex flex-col gap-1">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-[#fed977] rounded-none flex items-center justify-center shadow-lg">
@@ -435,7 +454,7 @@ const handleLogout = async () => {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow">
+          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
             <button 
               type="button"
               onClick={() => navigate('/queue-control-center')}
@@ -475,7 +494,15 @@ const handleLogout = async () => {
 
     // Manager and Admin
     return (
-      <aside className="fixed left-0 top-0 h-full w-[250px] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform -translate-x-full md:translate-x-0">
+      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close navigation menu"
+          className="lg:hidden absolute right-3 top-4 z-10 inline-flex items-center justify-center p-3 text-white/70 hover:text-white transition-colors cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
         <div className="mb-8 px-2 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#fed977] rounded-none flex items-center justify-center shadow-lg">
@@ -490,7 +517,7 @@ const handleLogout = async () => {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-1.5 flex-grow overflow-y-auto pr-1 custom-scrollbar">
+        <nav className="flex flex-col gap-1.5 flex-grow overflow-y-auto pr-1 custom-scrollbar" onClick={() => setMobileNavOpen(false)}>
           <button 
             type="button"
             onClick={() => navigate('/admin-dashboard')}
@@ -569,16 +596,34 @@ const handleLogout = async () => {
   return (
     <div className="flex min-h-screen bg-[#f9f9f9] w-full text-[#1a1c1c] select-none font-sans antialiased">
       
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* 1. Side Navigation Panel */}
       {renderSidebar()}
 
       {/* 2. Top Navigation Bar */}
-      <header className="fixed top-0 right-0 h-[60px] w-full md:ml-[250px] md:w-[calc(100%-250px)] bg-white border-b border-[#c5c6cf] flex justify-between items-center px-4 md:px-8 z-40">
-        <h2 className="text-[#00081e] font-serif font-semibold text-xl leading-tight flex items-center gap-2">
-          Queue Status Monitor
-        </h2>
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-white border-b border-[#c5c6cf] flex justify-between items-center gap-2 px-4 md:px-8 z-40">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-[#00081e] hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <h2 className="text-[#00081e] font-serif font-semibold text-base sm:text-xl leading-tight flex items-center gap-2 truncate">
+            Queue Status Monitor
+          </h2>
+        </div>
         
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-2 sm:gap-6 shrink-0">
           {isCustomerView ? (
             <NotificationBell buttonClassName="relative p-2 text-on-surface-variant hover:text-secondary transition-colors rounded-lg cursor-pointer" />
           ) : userRole === 'staff' ? (
@@ -590,14 +635,14 @@ const handleLogout = async () => {
             />
           )}
           
-          <div className="h-8 w-[1px] bg-[#c5c6cf]" />
+          <div className="hidden sm:block h-8 w-[1px] bg-[#c5c6cf]" />
 
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="text-right hidden sm:block">
               <p className="text-xs font-semibold text-[#00081e] leading-none block capitalize">{namePrefix}</p>
               <p className="text-[10px] text-[#44464e] font-semibold uppercase tracking-wider mt-0.5">{userRole}</p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-[#ffe08f] flex items-center justify-center text-[#755b00] border-2 border-[#fed977] overflow-hidden font-bold">
+            <div className="w-10 h-10 rounded-full bg-[#ffe08f] flex items-center justify-center text-[#755b00] border-2 border-[#fed977] overflow-hidden font-bold shrink-0">
               {namePrefix.charAt(0).toUpperCase()}
             </div>
           </div>
@@ -605,20 +650,20 @@ const handleLogout = async () => {
       </header>
 
       {/* 3. Main Board Canvas */}
-      <main className="md:ml-[250px] pt-[84px] p-4 md:p-8 flex-grow min-h-screen">
+      <main className="lg:ml-[250px] pt-[84px] p-4 md:p-8 flex-grow min-h-screen min-w-0">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           className="space-y-6 max-w-7xl mx-auto"
         >
           {/* Top Panel: Now Serving Hero Card */}
-          <div className="bg-[#0a1f44] rounded-none p-8 shadow-md relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="bg-[#0a1f44] rounded-none p-5 sm:p-8 shadow-md relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             {/* Decorative background visual orbs */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-[#755b00]/10 rounded-full -mr-32 -mt-32 pointer-events-none"></div>
             <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full -ml-16 -mb-16 pointer-events-none"></div>
             
-            <div className="relative z-10 space-y-1">
-              <h3 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-sans">
+            <div className="relative z-10 space-y-1 min-w-0">
+              <h3 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-sans break-words">
                 NOW SERVING {nowServing || '—'}
               </h3>
               {!isCustomerView && (
@@ -636,7 +681,7 @@ const handleLogout = async () => {
             <div className="col-span-12 lg:col-span-8 bg-white rounded-none shadow-sm border border-[#c5c6cf] overflow-hidden">
               
               {/* Header block with visual controls */}
-              <div className="p-6 border-b border-[#c5c6cf] flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="p-4 sm:p-6 border-b border-[#c5c6cf] flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-4">
                   <h4 className="font-bold text-[#00081e] text-base leading-none">Queue Line</h4>
                   
@@ -676,8 +721,8 @@ const handleLogout = async () => {
                 </div>
 
                 {/* Filter and Reload control block */}
-                <div className="flex items-center gap-2">
-                  <div className="relative flex items-center max-w-xs bg-white border border-[#c5c6cf] rounded-xl py-1.5 pl-9 pr-3">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <div className="relative flex items-center flex-1 sm:flex-none sm:w-56 min-w-0 bg-white border border-[#c5c6cf] rounded-xl py-2 pl-9 pr-3 min-h-[44px]">
                     <Search className="w-4 h-4 text-[#75777f] absolute left-3" />
                     <input 
                       type="text"
@@ -691,7 +736,7 @@ const handleLogout = async () => {
                   <button 
                     onClick={handleReloadBoard}
                     title="Reload queue board data"
-                    className="p-2 bg-[#f3f3f3] hover:bg-zinc-200 border border-[#c5c6cf] rounded-xl text-primary flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                    className="p-2 min-h-[44px] min-w-[44px] bg-[#f3f3f3] hover:bg-zinc-200 border border-[#c5c6cf] rounded-xl text-primary flex items-center justify-center transition-colors shadow-sm cursor-pointer shrink-0"
                   >
                     <RefreshCw className={`w-4 h-4 text-[#755b00] ${reloadPulse ? 'animate-spin' : ''}`} />
                   </button>
@@ -700,7 +745,7 @@ const handleLogout = async () => {
 
               {/* Responsive Queue Table — privacy-respecting (no customer names) */}
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className={`w-full text-left border-collapse ${isCustomerView ? 'min-w-[420px]' : 'min-w-[560px]'}`}>
                   <thead>
                     <tr className="bg-[#00081e] text-white">
                       <th className={`px-6 py-4 text-[10px] uppercase font-bold tracking-wider ${isCustomerView ? 'w-[44%]' : ''}`}>Ticket #</th>
@@ -807,9 +852,9 @@ const handleLogout = async () => {
                         <span className="text-xl font-extrabold leading-none">{counterNumber}</span>
                       </div>
 
-                      <div className="flex-1">
-                        <div className="flex justify-between items-start">
-                          <p className="font-bold text-sm text-[#00081e]">{counter.label}</p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between items-start gap-2">
+                          <p className="font-bold text-sm text-[#00081e] break-words min-w-0">{counter.label}</p>
                           {counter.state === 'serving' ? (
                             <span className="px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider bg-green-100 text-green-700">
                               Serving
@@ -832,7 +877,7 @@ const handleLogout = async () => {
                         )}
                       </div>
 
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <p className="text-[9px] font-bold uppercase text-zinc-500">Ticket</p>
                         <p className="text-sm font-extrabold text-[#00081e]">{counter.ticket}</p>
                       </div>

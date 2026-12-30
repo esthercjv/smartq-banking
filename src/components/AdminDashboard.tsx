@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { AdminSidebar } from './AdminSubPages';
 import ManagementNotificationBell from './ManagementNotificationBell';
+import { Menu } from 'lucide-react';
 
 // ─── Branch hour constants ───────────────────────────────────────────────────
 const OPEN_HOUR = 8;
@@ -464,22 +465,32 @@ export default function AdminDashboard() {
       <AdminSidebar activeItem="dashboard" />
 
       {/* Top Navigation Bar */}
-      <header className="fixed top-0 right-0 h-[60px] ml-[250px] w-[calc(100%-250px)] bg-white border-b border-outline-variant z-40 flex justify-between items-center px-8 shadow-sm">
-        <h2 className="text-lg font-bold text-primary">{pageTitle}</h2>
-        <div className="flex items-center gap-3">
+      <header className="fixed top-0 right-0 h-[60px] w-full lg:ml-[250px] lg:w-[calc(100%-250px)] bg-white border-b border-outline-variant z-40 flex justify-between items-center gap-2 px-4 md:px-8 shadow-sm">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('smartq:toggle-sidebar'))}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <h2 className="text-base sm:text-lg font-bold text-primary truncate">{pageTitle}</h2>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ManagementNotificationBell role={verifiedRole === 'admin' ? 'admin' : 'manager'} />
-          <div className="text-right">
+          <div className="text-right hidden sm:block">
             <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{employeeId}</span>
             <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">{verifiedRole}</span>
           </div>
-          <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
             {employeeId.charAt(0).toUpperCase()}
           </div>
         </div>
       </header>
 
       {/* Main Content Canvas */}
-      <main className="ml-[250px] mt-[60px] p-8 flex-grow">
+      <main className="lg:ml-[250px] mt-[60px] p-4 md:p-8 flex-grow min-w-0">
         <header className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <p className="text-xs text-on-surface-variant font-semibold mt-0.5">
