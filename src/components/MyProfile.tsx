@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { logoutAndRedirect } from '../logout';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -27,27 +28,38 @@ export default function MyProfile() {
   const [successMsg, setSuccessMsg] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      const session = data.session;
-      if (!session) { navigate('/login'); return; }
+    const loadProfile = async () => {
+      try {
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        const session = data.session;
+        if (!session) { navigate('/login'); return; }
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role, email, full_name, phone, department')
-        .eq('id', session.user.id)
-        .single();
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role, email, full_name, phone, department')
+          .eq('id', session.user.id)
+          .single();
+        if (profileError) throw profileError;
 
-      if (!profile?.role) { navigate('/login'); return; }
-      setUserRole(profile.role);
-      setUserEmail(profile.email ?? '');
-      setFullName(profile.full_name ?? '');
-      setPhone(profile.phone ?? '');
-      setDepartment(profile.department ?? '');
-      setLoading(false);
-    });
+        if (!profile?.role) { navigate('/login'); return; }
+        setUserRole(profile.role);
+        setUserEmail(profile.email ?? '');
+        setFullName(profile.full_name ?? '');
+        setPhone(profile.phone ?? '');
+        setDepartment(profile.department ?? '');
+      } catch (err) {
+        console.error('Failed to load profile:', err);
+        setLoadError('Something went wrong. Please check your connection and try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProfile();
   }, [navigate]);
 
   if (loading) return (
@@ -56,47 +68,47 @@ export default function MyProfile() {
     </div>
   );
 
+  if (loadError) return (
+    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center px-4">
+      <p className="text-sm text-on-surface-variant font-medium text-center">{loadError}</p>
+    </div>
+  );
+
   const namePrefix = userEmail.split('@')[0];
 
  const handleSave = async (e: React.FormEvent) => {
   e.preventDefault();
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    navigate('/login');
-    return;
-  }
+  try {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!user) {
+      navigate('/login');
+      return;
+    }
 
-  const { error } = await supabase
-    .from('profiles')
-    .update({
-      full_name: fullName,
-      phone: phone,
-      department: department,
-    })
-    .eq('id', user.id);
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        full_name: fullName,
+        phone: phone,
+        department: department,
+      })
+      .eq('id', user.id);
+    if (error) throw error;
 
-  if (error) {
-    console.error('Failed to save profile:', error.message);
-    setErrorMsg('Failed to save profile: ' + error.message);
+    setErrorMsg(null);
+    setSuccessMsg(true);
+    setTimeout(() => setSuccessMsg(false), 3000);
+  } catch (err) {
+    console.error('Failed to save profile:', err);
+    setErrorMsg('Something went wrong. Please check your connection and try again.');
     setTimeout(() => setErrorMsg(null), 5000);
-    return;
   }
-
-  setErrorMsg(null);
-  setSuccessMsg(true);
-  setTimeout(() => setSuccessMsg(false), 3000);
 };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem('activeTicket');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userEmail');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('employeeId');
-    navigate(userRole === 'customer' ? '/login' : '/staff-login');
+    await logoutAndRedirect(navigate, userRole === 'customer' ? '/login' : '/staff-login');
   };
 
   const isCustomer = userRole === 'customer';

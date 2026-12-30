@@ -1,6 +1,5 @@
 {
   "name": "SmartQ Banking",
   "description": "SmartQ Banking Queue Management System - Login Screen",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }

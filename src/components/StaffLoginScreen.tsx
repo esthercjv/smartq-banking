@@ -34,62 +34,66 @@ export default function StaffLoginScreen({ onLoginSuccess, onNavigate }: StaffLo
       return;
     }
 
-    setIsLoading(true);
     setError(null);
+    setIsLoading(true);
 
-    // Convert Employee ID to internal Supabase email format
-    const internalEmail = `${employeeId.trim().toUpperCase()}@smartqbank.com`;
+    try {
+      // Convert Employee ID to internal Supabase email format
+      const internalEmail = `${employeeId.trim().toUpperCase()}@smartqbank.com`;
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email: internalEmail,
-      password,
-    });
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: internalEmail,
+        password,
+      });
 
-    setIsLoading(false);
+      if (authError) {
+        setError('Invalid Employee ID or password. Please try again.');
+        return;
+      }
 
-    if (authError) {
-      setError('Invalid Employee ID or password. Please try again.');
-      return;
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role, full_name, employee_id')
+        .eq('id', data.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        setError('Unable to load your account. Please contact your administrator.');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      const userRole = profile.role as StaffRole;
+
+      // Verify selected role matches what is actually stored in the database
+      if (userRole !== selectedRole) {
+        setError('Incorrect role selected. Please select the correct role for your Employee ID.');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      // Store only display data — role is never trusted from localStorage for access control
+      localStorage.setItem('userEmail', employeeId.trim().toUpperCase());
+      localStorage.setItem('userId', data.user.id);
+      localStorage.setItem('userName', profile.full_name || employeeId.trim().toUpperCase());
+      localStorage.setItem('employeeId', employeeId.trim().toUpperCase());
+      localStorage.setItem('userRole', userRole);
+
+      if (onLoginSuccess) {
+        onLoginSuccess(employeeId, userRole);
+      }
+
+      if (userRole === 'staff') {
+        navigate('/queue-control-center');
+      } else {
+        navigate('/admin-dashboard');
+      }
+    } catch (err) {
+      console.error('Staff login failed:', err);
+      setError('Something went wrong. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
-
-    
-const { data: profile, error: profileError } = await supabase
-  .from('profiles')
-  .select('role, full_name, employee_id')
-  .eq('id', data.user.id)
-  .single();
-
-if (profileError || !profile) {
-  setError('Unable to load your account. Please contact your administrator.');
-  await supabase.auth.signOut();
-  return;
-}
-
-const userRole = profile.role as StaffRole;
-
-// Verify selected role matches what is actually stored in the database
-if (userRole !== selectedRole) {
-  setError('Incorrect role selected. Please select the correct role for your Employee ID.');
-  await supabase.auth.signOut();
-  return;
-}
-
-// Store only display data — role is never trusted from localStorage for access control
-localStorage.setItem('userEmail', employeeId.trim().toUpperCase());
-localStorage.setItem('userId', data.user.id);
-localStorage.setItem('userName', profile.full_name || employeeId.trim().toUpperCase());
-localStorage.setItem('employeeId', employeeId.trim().toUpperCase());
-localStorage.setItem('userRole', userRole); 
-
-if (onLoginSuccess) {
-  onLoginSuccess(employeeId, userRole);
-}
-
-if (userRole === 'staff') {
-  navigate('/queue-control-center');
-} else {
-  navigate('/admin-dashboard');
-}
   };
 
   return (

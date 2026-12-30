@@ -1,20 +1,21 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# SmartQ Banking
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/76e9564a-e5dc-4864-824e-261701416741
+SmartQ Banking is a queue management web app for bank branches. Customers can register an account, join a service queue, receive a digital ticket and follow their place and estimated wait time in real time. Staff manage the counter queue, while managers and admins view branch analytics and reports.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+2. Create a `.env` file in the project root with your Supabase settings:
+   ```
+   VITE_SUPABASE_URL="https://YOUR-PROJECT.supabase.co"
+   VITE_SUPABASE_ANON_KEY="your-anon-key"
+   ```
+3. Start the development server:
    `npm run dev`
+
+## Build
+
+Run `npm run build` to create a production build in `dist/`.

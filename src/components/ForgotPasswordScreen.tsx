@@ -19,18 +19,24 @@ export default function ForgotPasswordScreen({ onNavigate }: ForgotPasswordScree
     setIsLoading(true);
     setError(null);
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin + '/reset-password',
-    });
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + '/reset-password',
+      });
 
-    setIsLoading(false);
+      if (error) {
+        console.error('Password reset request failed:', error.message);
+        setError('Something went wrong. Please check your connection and try again.');
+        return;
+      }
 
-    if (error) {
-      setError(error.message);
-      return;
+      setIsSent(true);
+    } catch (err) {
+      console.error('Password reset request failed:', err);
+      setError('Something went wrong. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsSent(true);
   };
 
   return (

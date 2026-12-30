@@ -26,57 +26,62 @@ export default function LoginScreen({ onLoginSuccess, onNavigate }: LoginScreenP
       return;
     }
 
-    setIsLoading(true);
     setError(null);
+    setIsLoading(true);
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    setIsLoading(false);
+      if (authError) {
+        setError('Incorrect email or password.');
+        return;
+      }
 
-    if (authError) {
-      setError('Invalid email or password. Please try again.');
-      return;
+      const userEmail = data.user?.email ?? email.trim();
+
+      // Fetch role from profiles table — more secure than user_metadata
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', data.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        setError('Unable to load your account. Please contact support.');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      const role = profile.role as UserRole;
+
+      // Block non-customers from using customer portal — check BEFORE
+      // touching localStorage or calling onLoginSuccess
+      if (role !== 'customer') {
+        setError('This portal is for customers only. Please use the Staff Portal.');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      // Store only display data in localStorage — never used for access control
+      localStorage.setItem('userEmail', userEmail);
+      localStorage.setItem('userId', data.user.id);
+      localStorage.setItem('userName', profile.full_name || userEmail.split('@')[0]);
+      localStorage.setItem('userRole', role);
+
+      if (onLoginSuccess) {
+        onLoginSuccess(userEmail, role);
+      }
+
+      navigate('/customer-dashboard');
+    } catch (err) {
+      console.error('Login failed:', err);
+      setError('Something went wrong. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
-
-    const userEmail = data.user?.email ?? email.trim();
-
-// Fetch role from profiles table — more secure than user_metadata
-const { data: profile, error: profileError } = await supabase
-  .from('profiles')
-  .select('role, full_name')
-  .eq('id', data.user.id)
-  .single();
-
-if (profileError || !profile) {
-  setError('Unable to load your account. Please contact support.');
-  await supabase.auth.signOut();
-  return;
-}
-
-const role = profile.role as UserRole;
-
-// Block non-customers from using customer portal — check BEFORE
-// touching localStorage or calling onLoginSuccess
-if (role !== 'customer') {
-  setError('This portal is for customers only. Please use the Staff Portal.');
-  await supabase.auth.signOut();
-  return;
-}
-
-// Store only display data in localStorage — never used for access control
-localStorage.setItem('userEmail', userEmail);
-localStorage.setItem('userId', data.user.id);
-localStorage.setItem('userName', profile.full_name || userEmail.split('@')[0]);
-localStorage.setItem('userRole', role);
-
-if (onLoginSuccess) {
-  onLoginSuccess(userEmail, role);
-}
-
-navigate('/customer-dashboard');
   };
 
   return (

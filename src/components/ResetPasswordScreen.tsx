@@ -23,11 +23,19 @@ export default function ResetPasswordScreen() {
   useEffect(() => {
     // Supabase automatically handles the token from the URL
     // We just need to check if we have a valid session
-    supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) {
+    const checkSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (!data.session) {
+          navigate('/forgot-password');
+        }
+      } catch (err) {
+        console.error('ResetPassword: failed to verify session', err);
         navigate('/forgot-password');
       }
-    });
+    };
+    checkSession();
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,21 +57,27 @@ export default function ResetPasswordScreen() {
 
     setIsLoading(true);
 
-    const { error: updateError } = await supabase.auth.updateUser({
-      password: password,
-    });
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: password,
+      });
 
-    setIsLoading(false);
+      if (updateError) {
+        console.error('Password update failed:', updateError.message);
+        setError('Something went wrong. Please check your connection and try again.');
+        return;
+      }
 
-    if (updateError) {
-      setError(updateError.message);
-      return;
+      setIsDone(true);
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
+    } catch (err) {
+      console.error('Password update failed:', err);
+      setError('Something went wrong. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsDone(true);
-    setTimeout(() => {
-      navigate('/login');
-    }, 3000);
   };
 
   return (

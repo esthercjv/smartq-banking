@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { Landmark, Lock } from 'lucide-react';
 import { supabase } from './supabaseClient';
+import { logoutAndRedirect } from './logout';
 
 // Common screens
 import LandingPage from "./components/LandingPage";
@@ -45,10 +46,7 @@ function useIdleLogout(enabled: boolean, minutes: number) {
     const reset = () => {
       clearTimeout(timeout);
       timeout = setTimeout(async () => {
-        try {
-          await supabase.auth.signOut();
-        } catch {}
-        navigate('/staff-login');
+        await logoutAndRedirect(navigate, '/staff-login');
       }, minutes * 60 * 1000);
     };
     const events = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'];

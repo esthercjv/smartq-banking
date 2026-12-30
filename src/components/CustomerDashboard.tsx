@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { logoutAndRedirect } from '../logout';
 import NotificationBell from './NotificationBell';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -169,13 +170,17 @@ export default function CustomerDashboard() {
           filter: `user_id=eq.${user.id}`,
         }, () => {
           const loadTicket = async () => {
-            const { data } = await supabase
+            const { data, error } = await supabase
               .from('queues')
               .select('*')
               .eq('user_id', user.id)
               .in('status', ['waiting', 'serving'])
               .order('created_at', { ascending: false })
               .limit(1);
+            if (error) {
+              console.error('Error loading ticket:', error.message);
+              return;
+            }
             if (data && data.length > 0) {
               const row = data[0];
               setActiveTicket({
@@ -203,13 +208,17 @@ export default function CustomerDashboard() {
     interval = setInterval(async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('queues')
         .select('*')
         .eq('user_id', user.id)
         .in('status', ['waiting', 'serving'])
         .order('created_at', { ascending: false })
         .limit(1);
+      if (error) {
+        console.error('Error loading ticket:', error.message);
+        return;
+      }
       if (data && data.length > 0) {
         const row = data[0];
         // live waiting ahead count
@@ -345,9 +354,7 @@ export default function CustomerDashboard() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem('activeTicket');
-    navigate('/login');
+    await logoutAndRedirect(navigate, '/login');
   };
 
   if (loading) return (

@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { logoutAndRedirect } from '../logout';
 import NotificationBell from './NotificationBell';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -30,6 +31,8 @@ export default function QueueRegistration() {
   const [serviceOptions, setServiceOptions] = useState<{ id: string; name: string; code: string | null; base_wait_minutes: number | null; description: string | null }[]>([]);
   const [loadingServices, setLoadingServices] = useState<boolean>(true);
   const [activeTicketGuard, setActiveTicketGuard] = useState<{ ticket_number: string; status: string } | null>(null);
+  const [activeTicketCheckError, setActiveTicketCheckError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const userEmail = localStorage.getItem('userEmail') || '';
   const namePrefix = userEmail.split('@')[0];
@@ -37,79 +40,105 @@ export default function QueueRegistration() {
   useEffect(() => {
     const loadServices = async () => {
       const rows: { id: string; name: string; code: string | null; base_wait_minutes: number | null; description: string | null }[] = [];
-      let from = 0;
-      for (;;) {
-        const { data, error } = await supabase
-          .from('services')
-          .select('id, name, code, base_wait_minutes, description')
-          .eq('status', 'active')
-          .order('code')
-          .order('name')
-          .range(from, from + 999);
-        if (error) {
-          console.error('Failed to load services:', error.message);
-          break;
+      try {
+        let from = 0;
+        for (;;) {
+          const { data, error } = await supabase
+            .from('services')
+            .select('id, name, code, base_wait_minutes, description')
+            .eq('status', 'active')
+            .order('code')
+            .order('name')
+            .range(from, from + 999);
+          if (error) {
+            console.error('Failed to load services:', error.message);
+            break;
+          }
+          const batch = (data ?? []) as typeof rows;
+          rows.push(...batch);
+          if (batch.length < 1000) break;
+          from += 1000;
         }
-        const batch = (data ?? []) as typeof rows;
-        rows.push(...batch);
-        if (batch.length < 1000) break;
-        from += 1000;
+        setServiceOptions(rows);
+      } catch (err) {
+        console.error('Failed to load services:', err);
+      } finally {
+        setLoadingServices(false);
       }
-      setServiceOptions(rows);
-      setLoadingServices(false);
     };
     loadServices();
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      const session = data.session;
-      if (!session) { navigate('/login'); return; }
+    const loadAccount = async () => {
+      try {
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        const session = data.session;
+        if (!session) { navigate('/login'); return; }
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', session.user.id)
-        .single();
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', session.user.id)
+          .single();
+        if (profileError) throw profileError;
 
-      const role = profile?.role;
-      if (!role) { navigate('/login'); return; }
-      if (role === 'staff') { navigate('/queue-control-center'); return; }
-      if (role === 'admin' || role === 'manager') { navigate('/admin-dashboard'); return; }
-      if (role !== 'customer') { navigate('/login'); return; }
-      setUserRole(role);
-      setLoading(false);
+        const role = profile?.role;
+        if (!role) { navigate('/login'); return; }
+        if (role === 'staff') { navigate('/queue-control-center'); return; }
+        if (role === 'admin' || role === 'manager') { navigate('/admin-dashboard'); return; }
+        if (role !== 'customer') { navigate('/login'); return; }
+        setUserRole(role);
 
-      // Auto-load customer profile details
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('full_name, phone')
-        .eq('id', session.user.id)
-        .single();
+        // Auto-load customer profile details
+        const { data: profileData, error: profileDataError } = await supabase
+          .from('profiles')
+          .select('full_name, phone')
+          .eq('id', session.user.id)
+          .single();
+        if (profileDataError) throw profileDataError;
 
-      if (profileData) {
-        setFullName(profileData.full_name || '');
-        setPhoneNumber(profileData.phone || '');
+        if (profileData) {
+          setFullName(profileData.full_name || '');
+          setPhoneNumber(profileData.phone || '');
+        }
+
+        // Block if user already has an active ticket
+        const { data: activeRows, error: activeError } = await supabase
+          .from('queues')
+          .select('ticket_number, status')
+          .eq('user_id', session.user.id)
+          .in('status', ['waiting', 'serving'])
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (activeError) {
+          console.error('QueueRegistration: failed to check active ticket', activeError.message);
+          setActiveTicketGuard(null);
+          setActiveTicketCheckError("We couldn't check whether you already have an active ticket. Please refresh the page and try again.");
+          return;
+        }
+        setActiveTicketCheckError(null);
+        setActiveTicketGuard(activeRows?.[0] ?? null);
+      } catch (err) {
+        console.error('QueueRegistration: failed to load account', err);
+        setLoadError('Something went wrong. Please check your connection and try again.');
+      } finally {
+        setLoading(false);
       }
-
-      // Block if user already has an active ticket
-      const { data: activeRows, error: activeError } = await supabase
-        .from('queues')
-        .select('ticket_number, status')
-        .eq('user_id', session.user.id)
-        .in('status', ['waiting', 'serving'])
-        .order('created_at', { ascending: false })
-        .limit(1);
-      if (activeError) {
-        console.error('QueueRegistration: failed to check active ticket', activeError.message);
-      }
-      setActiveTicketGuard(activeRows?.[0] ?? null);
-    });
+    };
+    loadAccount();
   }, [navigate]);
 
   if (loading) return (
     <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
+    </div>
+  );
+
+  if (loadError) return (
+    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center px-4">
+      <p className="text-sm text-on-surface-variant font-medium text-center">{loadError}</p>
     </div>
   );
 
@@ -121,6 +150,10 @@ export default function QueueRegistration() {
 
   const handleIssueTicket = async () => {
     if (!currentSelectedService) return;
+    if (activeTicketCheckError) {
+      setSubmitError(activeTicketCheckError);
+      return;
+    }
     if (activeTicketGuard) {
       setSubmitError(`You already have an active ticket (${activeTicketGuard.ticket_number}).`);
       return;
@@ -129,7 +162,8 @@ export default function QueueRegistration() {
     setSubmitError(null);
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
 
       if (!user) {
         navigate('/login');
@@ -145,7 +179,6 @@ export default function QueueRegistration() {
       if (aheadError) {
         console.error('Failed to count waiting tickets:', aheadError.message);
         setSubmitError('Could not determine the current queue length. Please try again.');
-        setIsSubmitting(false);
         return;
       }
       const peopleAhead = aheadCount ?? 0;
@@ -162,15 +195,15 @@ export default function QueueRegistration() {
 
       if (error) {
         console.error('Failed to issue ticket:', error.message);
-        setSubmitError(error.message);
-        setIsSubmitting(false);
+        const message = error.message?.trim() ?? '';
+        const isReadable = error.code === 'P0001' || /already have an active ticket|complete your profile|name and phone/i.test(message);
+        setSubmitError(isReadable && message ? message : 'Something went wrong. Please check your connection and try again.');
         return;
       }
 
       if (!ticket) {
         console.error('issue_ticket returned no row');
         setSubmitError('Failed to issue ticket. Please try again.');
-        setIsSubmitting(false);
         return;
       }
 
@@ -185,19 +218,17 @@ export default function QueueRegistration() {
         issuedTime: ticket.issued_time,
       }));
 
-      setIsSubmitting(false);
       navigate('/customer-dashboard');
     } catch (err) {
       console.error('QueueRegistration: failed to issue ticket', err);
-      setSubmitError('Failed to issue ticket. Please try again.');
+      setSubmitError('Something went wrong. Please check your connection and try again.');
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem('activeTicket');
-    navigate('/login');
+    await logoutAndRedirect(navigate, '/login');
   };
 
   if (userRole !== 'customer') return null;
@@ -371,6 +402,11 @@ export default function QueueRegistration() {
                 </button>
               </div>
             )}
+            {activeTicketCheckError && (
+              <div className="mb-6 text-[11px] text-red-700 font-semibold bg-red-50 border border-red-200 p-3.5 rounded-xl">
+                {activeTicketCheckError}
+              </div>
+            )}
             {regStep === 1 && (
               <motion.div
                 key="step-service"
@@ -424,7 +460,7 @@ export default function QueueRegistration() {
                   <button
                     type="button"
                     onClick={handleNextStepFromService}
-                    disabled={!currentSelectedService || !!activeTicketGuard}
+                    disabled={!currentSelectedService || !!activeTicketGuard || !!activeTicketCheckError}
                     className="w-full sm:w-auto justify-center min-h-[44px] px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <span>Proceed to Details</span>
@@ -497,12 +533,14 @@ export default function QueueRegistration() {
                             }
                             const { error } = await supabase.from('profiles').update({ full_name: fullName, phone: phoneNumber }).eq('id', user.id);
                             if (error) {
-                              setSubmitError(error.message);
+                              console.error('Failed to save profile:', error.message);
+                              setSubmitError('Something went wrong. Please check your connection and try again.');
                               return;
                             }
                             setSubmitError(null);
-                          } catch (err: any) {
-                            setSubmitError(err.message);
+                          } catch (err) {
+                            console.error('Failed to save profile:', err);
+                            setSubmitError('Something went wrong. Please check your connection and try again.');
                           }
                         }}
                         className="px-4 py-2 min-h-[44px] bg-secondary-container text-[#584400] hover:bg-secondary hover:text-on-secondary font-bold text-xs rounded-lg"
@@ -556,7 +594,7 @@ export default function QueueRegistration() {
                   </div>
                   <div className="flex items-start gap-2.5 text-[11px] text-on-surface-variant font-medium bg-amber-500/10 border border-amber-500/20 p-3.5 rounded-xl">
                     <span>
-                      Virtual queue ticket allocations are live. By issuing this token, Keep this app open to get alerts when your turn is near.
+                      Virtual queue ticket allocations are live. After issuing this token, keep this app open to get alerts when your turn is near.
                     </span>
                   </div>
 
@@ -579,7 +617,7 @@ export default function QueueRegistration() {
                   <button
                     type="button"
                     onClick={handleIssueTicket}
-                    disabled={isSubmitting || !fullName || !phoneNumber || !currentSelectedService || !!activeTicketGuard}
+                    disabled={isSubmitting || !fullName || !phoneNumber || !currentSelectedService || !!activeTicketGuard || !!activeTicketCheckError}
                     className="w-full sm:w-auto justify-center min-h-[44px] px-6 py-3 bg-secondary-container hover:bg-secondary text-[#584400] hover:text-on-secondary font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span>{isSubmitting ? 'Issuing Ticket...' : 'Issue Virtual Ticket'}</span>

@@ -247,6 +247,14 @@ export default function LandingPage() {
 
           <div className="mt-5 pt-4 border-t border-[#1E3663] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans text-[13px] text-[#B8C2D6] text-left">
             <p>© 2026 SmartQ Banking. All rights reserved.</p>
+            <a
+              href="https://www.pexels.com/photo/3183167/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#FED977] transition-colors"
+            >
+              Photo by fauxels from Pexels
+            </a>
           </div>
         </div>
       </footer>

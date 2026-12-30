@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
+import { logoutAndRedirect } from '../logout';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import NotificationBell from './NotificationBell';
@@ -301,9 +302,7 @@ useEffect(() => {
   if (!userRole) return null;
   
 const handleLogout = async () => {
-  await supabase.auth.signOut();
-  localStorage.removeItem('activeTicket');
-  navigate(userRole === 'customer' ? '/login' : '/staff-login');
+  await logoutAndRedirect(navigate, userRole === 'customer' ? '/login' : '/staff-login');
 };
 
   const handleReloadBoard = () => {

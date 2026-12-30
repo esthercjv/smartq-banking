@@ -55,7 +55,12 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
 
       if (error) {
         console.error('Registration failed:', error.message);
-        setErrorMessage(error.message);
+        const message = error.message?.toLowerCase() ?? '';
+        setErrorMessage(
+          message.includes('already registered') || message.includes('already exists')
+            ? 'An account with this email already exists.'
+            : 'Something went wrong. Please check your connection and try again.'
+        );
         return;
       }
 
@@ -67,7 +72,7 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
       setIsDone(true);
     } catch (err) {
       console.error('Registration failed:', err);
-      setErrorMessage('Registration failed. Please try again.');
+      setErrorMessage('Something went wrong. Please check your connection and try again.');
     } finally {
       setIsLoading(false);
     }
@@ -100,6 +105,7 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
         <h2 className="font-serif text-[24px] font-semibold leading-tight text-primary mb-5 text-center">Create Account</h2>
 
         {!isDone ? (
+          <>
           <form className="space-y-4" onSubmit={handleSubmit}>
             {/* Full Name */}
             <div className="space-y-1">
@@ -187,6 +193,10 @@ export default function RegisterScreen({ onNavigate }: RegisterScreenProps) {
               )}
             </button>
           </form>
+          <p className="mt-4 text-center text-[11px] text-on-surface-variant font-medium">
+            Your name, email and phone number are used only to manage your queue tickets.
+          </p>
+          </>
         ) : (
           <motion.div
             initial={{ opacity: 0 }}

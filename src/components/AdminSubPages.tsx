@@ -1,4 +1,5 @@
 ﻿import { supabase } from '../supabaseClient';
+import { logoutAndRedirect } from '../logout';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -72,14 +73,7 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
   const closeMobile = () => setMobileOpen(false);
 
   const handleLogout = async () => {
-  await supabase.auth.signOut();
-  localStorage.removeItem('activeTicket');
-  localStorage.removeItem('userRole');
-  localStorage.removeItem('userId');
-  localStorage.removeItem('userEmail');
-  localStorage.removeItem('userName');
-  localStorage.removeItem('employeeId');
-  navigate(userRole === 'customer' ? '/login' : '/staff-login');
+  await logoutAndRedirect(navigate, userRole === 'customer' ? '/login' : '/staff-login');
 };
 
   const overlay = mobileOpen ? (
@@ -461,6 +455,7 @@ export function AnalyticsScreen() {
 
   const [rows, setRows] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // ---- Local-time date helpers ----
   const startOfDay = (d: Date) => {
@@ -508,7 +503,7 @@ export function AnalyticsScreen() {
 
           if (error) {
             console.error('AnalyticsScreen: failed to load queue analytics', error.message);
-            if (!cancelled) { setRows([]); setIsLoading(false); }
+            if (!cancelled) { setRows([]); setLoadError(true); setIsLoading(false); }
             return;
           }
 
@@ -520,14 +515,16 @@ export function AnalyticsScreen() {
 
         if (!cancelled) {
           setRows(collected);
+          setLoadError(false);
           setIsLoading(false);
         }
       } catch (err) {
         console.error('AnalyticsScreen: failed to load queue analytics', err);
-        if (!cancelled) { setRows([]); setIsLoading(false); }
+        if (!cancelled) { setRows([]); setLoadError(true); setIsLoading(false); }
       }
     };
 
+    setLoadError(false);
     setIsLoading(true);
     loadAnalytics();
     timer = setInterval(loadAnalytics, 30000);
@@ -857,6 +854,25 @@ export function AnalyticsScreen() {
     );
   }
 
+  if (loadError) {
+    return (
+      <div className="flex">
+        <AdminSidebar activeItem="analytics" />
+        <div className="flex-grow">
+          <AdminLayout
+            title="Analytics Dashboard"
+            description="Live insight monitor of ticket volumes, counter operations, and average branch wait durations."
+            hidePageHeading
+          >
+            <div className="bg-white rounded-2xl border border-outline-variant/30 shadow-sm p-16 text-center">
+              <p className="text-sm font-bold text-primary">Unable to load analytics data. Please try again.</p>
+            </div>
+          </AdminLayout>
+        </div>
+      </div>
+    );
+  }
+
   if (rows.length === 0) {
     return (
       <div className="flex">
@@ -1037,7 +1053,9 @@ export function AnalyticsScreen() {
               <div className="flex justify-between mt-4 text-[10px] text-on-surface-variant font-extrabold border-t border-outline-variant/10 pt-2 font-sans">
                 {hourlyBars.map((bar) => (
                   <span key={bar.hour} className="flex-grow text-center">
-                    {`${String(bar.hour).padStart(2, '0')}:00`}
+                    <span className={bar.hour % 3 === 0 ? '' : 'hidden sm:inline'}>
+                      {`${String(bar.hour).padStart(2, '0')}:00`}
+                    </span>
                   </span>
                 ))}
               </div>

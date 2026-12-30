@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { logoutAndRedirect } from '../logout';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -134,7 +135,7 @@ const loadServedCount = async () => {
     .from('queues')
     .select('*', { count: 'exact', head: true })
     .eq('status', 'completed')
-    .gte('created_at', startOfToday());
+    .gte('completed_at', startOfToday());
 
   setServedCount(count ?? 0);
 };
@@ -426,9 +427,7 @@ useEffect(() => {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem('activeTicket');
-    navigate('/staff-login');
+    await logoutAndRedirect(navigate, '/staff-login');
   };
 
   if (loading) return (
