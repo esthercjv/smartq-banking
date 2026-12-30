@@ -131,13 +131,13 @@ export default function QueueRegistration() {
   }, [navigate]);
 
   if (loading) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
     </div>
   );
 
   if (loadError) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center px-4">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center px-4">
       <p className="text-sm text-on-surface-variant font-medium text-center">{loadError}</p>
     </div>
   );
@@ -234,7 +234,7 @@ export default function QueueRegistration() {
   if (userRole !== 'customer') return null;
 
   return (
-    <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
+    <div className="flex min-h-dvh bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
       
       {mobileNavOpen && (
         <div
@@ -245,7 +245,7 @@ export default function QueueRegistration() {
       )}
 
       {/* Side Navigation Shell */}
-      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
@@ -268,7 +268,7 @@ export default function QueueRegistration() {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+        <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
           <button 
             type="button"
             onClick={() => navigate('/customer-dashboard')}
@@ -328,7 +328,7 @@ export default function QueueRegistration() {
             type="button"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Open navigation menu"
-            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+            className="lg:hidden tap-icon inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -337,17 +337,17 @@ export default function QueueRegistration() {
           </span>
         </div>
         
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0 min-w-0">
           <NotificationBell />
 
-          <div className="h-8 w-[1px] bg-outline-variant/50" />
+          <div className="hidden sm:block h-8 w-[1px] bg-outline-variant/50" />
 
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{namePrefix}</span>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="text-right hidden sm:block min-w-0 max-w-[140px] md:max-w-[200px]">
+              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1 truncate">{namePrefix}</span>
               <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">Customer</span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
               {namePrefix.charAt(0).toUpperCase()}
             </div>
           </div>
@@ -355,11 +355,11 @@ export default function QueueRegistration() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-dvh min-w-0 p-4 md:p-8 bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-[800px] mx-auto bg-surface-container-lowest rounded-3xl p-5 sm:p-8 shadow-sm border border-outline-variant/60 relative overflow-hidden"
+          className="max-w-[800px] mx-auto bg-surface-container-lowest rounded-3xl p-4 sm:p-8 shadow-sm border border-outline-variant/60 relative overflow-hidden min-w-0"
         >
           {/* Wizard Steps */}
           <div className="flex items-center justify-between mb-8 pb-6 border-b border-outline-variant/60">

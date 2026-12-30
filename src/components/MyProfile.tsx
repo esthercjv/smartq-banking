@@ -63,13 +63,13 @@ export default function MyProfile() {
   }, [navigate]);
 
   if (loading) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
     </div>
   );
 
   if (loadError) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center px-4">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center px-4">
       <p className="text-sm text-on-surface-variant font-medium text-center">{loadError}</p>
     </div>
   );
@@ -119,7 +119,7 @@ export default function MyProfile() {
   const renderSidebar = () => {
     if (userRole === 'customer') {
       return (
-        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
@@ -142,7 +142,7 @@ export default function MyProfile() {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+          <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
             <button
               type="button"
               onClick={() => navigate('/customer-dashboard')}
@@ -197,7 +197,7 @@ export default function MyProfile() {
       );
     } else if (userRole === 'staff') {
       return (
-        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
@@ -220,7 +220,7 @@ export default function MyProfile() {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+          <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
             <button
               type="button"
               onClick={() => navigate('/queue-control-center')}
@@ -252,7 +252,7 @@ export default function MyProfile() {
     } else {
       const isAdmin = userRole === 'admin';
       return (
-        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
@@ -279,7 +279,7 @@ export default function MyProfile() {
             <button
               type="button"
               onClick={() => navigate('/admin-dashboard')}
-              className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
+              className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
             >
               <span>Dashboard</span>
             </button>
@@ -289,7 +289,7 @@ export default function MyProfile() {
                 <button
                   type="button"
                   onClick={() => navigate('/status-monitoring')}
-                  className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
+                  className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-xs text-left transition-all active:scale-[0.98] cursor-pointer text-on-primary-fixed-variant hover:bg-white/5 text-blue-100/60"
                 >
                   <span>Status Monitoring</span>
                 </button>
@@ -297,7 +297,7 @@ export default function MyProfile() {
                 <button
                   type="button"
                   onClick={() => navigate('/analytics')}
-                  className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
+                  className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
                 >
                   <span>Analytics</span>
                 </button>
@@ -305,7 +305,7 @@ export default function MyProfile() {
                 <button
                   type="button"
                   onClick={() => navigate('/reports')}
-                  className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
+                  className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
                 >
                   <span>Reports</span>
                 </button>
@@ -317,21 +317,21 @@ export default function MyProfile() {
                 <button
                   type="button"
                   onClick={() => navigate('/user-management')}
-                  className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
+                  className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
                 >
                   <span>User Management</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/service-management')}
-                  className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
+                  className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
                 >
                   <span>Service Management</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/counter-management')}
-                  className="flex items-center gap-2.5 p-2 rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
+                  className="flex items-center gap-2.5 p-2 min-h-[44px] rounded-lg font-medium text-blue-100/60 hover:bg-white/5 text-xs text-left"
                 >
                   <span>Counter Management</span>
                 </button>
@@ -354,7 +354,7 @@ export default function MyProfile() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
+    <div className="flex min-h-dvh bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
 
       {mobileNavOpen && (
         <div
@@ -374,7 +374,7 @@ export default function MyProfile() {
             type="button"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Open navigation menu"
-            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+            className="lg:hidden tap-icon inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -383,7 +383,7 @@ export default function MyProfile() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0 min-w-0">
           {!isCustomer && (
             isStaff ? (
               <StaffNotificationBell buttonClassName="p-2 text-on-surface-variant hover:text-secondary rounded-lg" />
@@ -395,14 +395,14 @@ export default function MyProfile() {
             )
           )}
 
-          {!isCustomer && <div className="h-8 w-[1px] bg-outline-variant/50" />}
+          {!isCustomer && <div className="hidden sm:block h-8 w-[1px] bg-outline-variant/50" />}
 
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{namePrefix}</span>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="text-right hidden sm:block min-w-0 max-w-[140px] md:max-w-[200px]">
+              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1 truncate">{namePrefix}</span>
               <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">{userRole}</span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
               {namePrefix.charAt(0).toUpperCase()}
             </div>
           </div>
@@ -410,11 +410,11 @@ export default function MyProfile() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-dvh min-w-0 p-4 md:p-8 bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-[650px] mx-auto bg-white rounded-3xl p-5 sm:p-8 border border-outline-variant/40 shadow-sm"
+          className="max-w-[650px] mx-auto bg-white rounded-3xl p-4 sm:p-8 border border-outline-variant/40 shadow-sm min-w-0"
         >
           <div className="border-b border-outline-variant/30 pb-4 mb-6">
             <h2 className="font-serif text-2xl font-semibold leading-tight text-primary">Personal Account Profile</h2>

@@ -97,7 +97,7 @@ function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#0A1F44] flex items-center justify-center">
+      <div className="min-h-dvh bg-[#0A1F44] flex items-center justify-center">
         <div className="text-white/50 text-sm font-medium animate-pulse">Verifying session...</div>
       </div>
     );
@@ -123,7 +123,7 @@ interface AuthLayoutProps {
 
 function AuthLayout({ children, isStaff }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen w-full bg-[#0A1F44] flex relative overflow-hidden font-sans">
+    <div className="min-h-dvh w-full bg-[#0A1F44] flex relative overflow-hidden font-sans">
       {/* Subtle Geometric Overlay */}
       <div className="absolute inset-0 geometric-overlay pointer-events-none" />
 
@@ -169,7 +169,7 @@ function AuthLayout({ children, isStaff }: AuthLayoutProps) {
       </div>
 
       {/* Right Form Area */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative z-10 self-center h-full min-h-screen">
+      <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative z-10 self-center min-h-dvh min-w-0 w-full">
         <div className="absolute top-[-10%] right-[-10%] w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
         {children}
       </div>
@@ -298,6 +298,30 @@ function AppRoutes() {
 }
 
 export default function App() {
+  // On phones/tablets, nudge the focused field into view after the on-screen
+  // keyboard starts resizing the viewport so it is not hidden behind it.
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+      if (tag === 'INPUT') {
+        const type = (target as HTMLInputElement).type;
+        if (type === 'checkbox' || type === 'radio' || type === 'button' || type === 'submit') return;
+      }
+      const smallScreen = window.matchMedia('(max-width: 1023px)').matches;
+      const coarse = window.matchMedia('(pointer: coarse)').matches;
+      if (!smallScreen && !coarse) return;
+      if (target.offsetParent === null) return;
+      window.setTimeout(() => {
+        target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+      }, 250);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, []);
+
   return (
     <BrowserRouter>
       <AppRoutes />

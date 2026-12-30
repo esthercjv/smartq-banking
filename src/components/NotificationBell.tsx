@@ -322,10 +322,10 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
     };
-    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('pointerdown', onDocClick);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('pointerdown', onDocClick);
       document.removeEventListener('keydown', onKey);
     };
   }, [isOpen]);
@@ -373,7 +373,8 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
       <button
         type="button"
         onClick={() => setIsOpen(o => !o)}
-        className={buttonClassName || DEFAULT_BUTTON_CLASS}
+        className={`${buttonClassName || DEFAULT_BUTTON_CLASS} tap-icon`}
+        aria-label="Notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -390,21 +391,31 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="fixed left-3 right-3 top-[68px] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-xl shadow-xl border border-outline-variant/30 z-50 overflow-hidden"
+            className="fixed left-3 right-3 top-[68px] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 max-h-[calc(100dvh-88px)] sm:max-h-[calc(100dvh-140px)] flex flex-col bg-white rounded-xl shadow-xl border border-outline-variant/30 z-50 overflow-hidden"
           >
-            <div className="p-4 border-b border-outline-variant/20 flex justify-between items-center">
+            <div className="p-3 sm:p-4 border-b border-outline-variant/20 flex justify-between items-center gap-2 shrink-0">
               <span className="font-bold text-primary text-sm">Notifications</span>
-              <button
-                type="button"
-                onClick={markAllRead}
-                disabled={unreadCount === 0}
-                className="text-xs font-semibold text-secondary cursor-pointer disabled:text-outline disabled:cursor-default"
-              >
-                Mark all as read
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={markAllRead}
+                  disabled={unreadCount === 0}
+                  className="text-xs font-semibold text-secondary cursor-pointer px-1.5 disabled:text-outline disabled:cursor-default"
+                >
+                  Mark all as read
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close notifications"
+                  className="inline-flex items-center justify-center p-1.5 text-on-surface-variant hover:text-primary cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-[min(20rem,60dvh)] overflow-y-auto overscroll-contain flex-1 min-h-0">
               {notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-2 p-8 text-center">
                   <Bell className="w-6 h-6 text-outline/50" />
@@ -416,15 +427,23 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
                 notifications.map(n => (
                   <div
                     key={n.key}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => markRead(n.key)}
-                    className={`p-4 border-b border-outline-variant/10 flex items-start gap-2.5 cursor-pointer ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        markRead(n.key);
+                      }
+                    }}
+                    className={`p-4 min-h-[44px] border-b border-outline-variant/10 flex items-start gap-2.5 cursor-pointer ${
                       n.read ? 'bg-white' : 'bg-secondary-container/20'
                     }`}
                   >
                     {iconFor(n.type)}
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-primary">{n.title}</p>
-                      <p className="text-[11px] text-on-surface-variant font-medium leading-relaxed mt-0.5">
+                      <p className="text-xs font-bold text-primary break-words">{n.title}</p>
+                      <p className="text-[11px] text-on-surface-variant font-medium leading-relaxed mt-0.5 break-words">
                         {n.message}
                       </p>
                       <p className="text-[10px] text-outline font-medium mt-1">
@@ -440,7 +459,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
             </div>
 
             {/* Device alert permission row */}
-            <div className="p-3 border-t border-outline-variant/20 flex items-center justify-between gap-2">
+            <div className="p-3 border-t border-outline-variant/20 flex items-center justify-between gap-2 shrink-0">
               {alertPermission === 'default' && (
                 <>
                   <span className="text-[11px] text-on-surface-variant font-medium">
@@ -470,7 +489,7 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
               )}
             </div>
 
-            <div className="p-2 border-t border-outline-variant/20 text-center">
+            <div className="p-2 border-t border-outline-variant/20 text-center shrink-0">
               <button
                 type="button"
                 onClick={clearAll}
@@ -487,49 +506,53 @@ export default function NotificationBell({ buttonClassName }: NotificationBellPr
       {/* In-app alert popup — the newest alert replaces the older one */}
       <AnimatePresence>
         {popup && (
-          <motion.div
+          <div
             key={popup.key}
-            initial={{ opacity: 0, y: -20, x: '-50%' }}
-            animate={{ opacity: 1, y: 0, x: '-50%' }}
-            exit={{ opacity: 0, y: -20, x: '-50%' }}
-            transition={{ duration: 0.25 }}
             onClick={() => setPopup(null)}
-            role="alert"
-            className={`fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92vw] max-w-md rounded-xl shadow-2xl border p-4 flex items-start gap-3 cursor-pointer ${
-              popup.urgent
-                ? 'bg-green-600 border-green-700 text-white'
-                : 'bg-amber-50 border-amber-300 text-amber-900'
-            }`}
+            className="fixed top-[68px] left-3 right-3 z-[100] sm:top-4 sm:left-1/2 sm:right-auto sm:w-[92vw] sm:max-w-md sm:-translate-x-1/2"
           >
-            {popup.urgent ? (
-              <CheckCircle2 className="w-6 h-6 shrink-0" />
-            ) : (
-              <AlertTriangle className="w-6 h-6 shrink-0 text-amber-600" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className={`font-bold ${popup.urgent ? 'text-base' : 'text-sm'}`}>{popup.title}</p>
-              <p
-                className={`mt-0.5 leading-relaxed ${
-                  popup.urgent ? 'text-sm font-semibold' : 'text-xs font-medium'
-                }`}
-              >
-                {popup.body}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setPopup(null);
-              }}
-              aria-label="Dismiss alert"
-              className={`shrink-0 cursor-pointer ${
-                popup.urgent ? 'text-white/80 hover:text-white' : 'text-amber-700/70 hover:text-amber-900'
+            <motion.div
+              initial={{ opacity: 0, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.25 }}
+              role="alert"
+              className={`max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl border p-4 flex items-start gap-3 cursor-pointer ${
+                popup.urgent
+                  ? 'bg-green-600 border-green-700 text-white'
+                  : 'bg-amber-50 border-amber-300 text-amber-900'
               }`}
             >
-              <X className="w-4 h-4" />
-            </button>
-          </motion.div>
+              {popup.urgent ? (
+                <CheckCircle2 className="w-6 h-6 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-6 h-6 shrink-0 text-amber-600" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className={`font-bold break-words ${popup.urgent ? 'text-base' : 'text-sm'}`}>{popup.title}</p>
+                <p
+                  className={`mt-0.5 leading-relaxed break-words ${
+                    popup.urgent ? 'text-sm font-semibold' : 'text-xs font-medium'
+                  }`}
+                >
+                  {popup.body}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPopup(null);
+                }}
+                aria-label="Dismiss alert"
+                className={`shrink-0 inline-flex items-center justify-center cursor-pointer ${
+                  popup.urgent ? 'text-white/80 hover:text-white' : 'text-amber-700/70 hover:text-amber-900'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

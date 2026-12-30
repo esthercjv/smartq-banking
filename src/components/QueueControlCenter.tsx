@@ -431,14 +431,14 @@ useEffect(() => {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
     </div>
   );
 
   if (!verifiedRole) {
     return (
-      <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+      <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
         <p className="text-sm text-on-surface-variant font-medium animate-pulse">
           Verifying session...
         </p>
@@ -447,7 +447,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
+    <div className="flex min-h-dvh bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
 
       {mobileNavOpen && (
         <div
@@ -458,7 +458,7 @@ useEffect(() => {
       )}
 
       {/* Side Navigation Shell */}
-      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 text-white transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
@@ -481,7 +481,7 @@ useEffect(() => {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+        <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
           <button
             type="button"
             onClick={() => navigate('/queue-control-center')}
@@ -525,7 +525,7 @@ useEffect(() => {
             type="button"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Open navigation menu"
-            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+            className="lg:hidden tap-icon inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -540,8 +540,8 @@ useEffect(() => {
           <div className="hidden sm:block h-8 w-[1px] bg-outline-variant/50" />
 
           <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
-              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{verifiedEmail ? verifiedEmail.split('@')[0] : ''}</span>
+            <div className="text-right hidden sm:block min-w-0 max-w-[140px] md:max-w-[200px]">
+              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1 truncate">{verifiedEmail ? verifiedEmail.split('@')[0] : ''}</span>
               <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">Staff</span>
             </div>
             <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
@@ -552,7 +552,7 @@ useEffect(() => {
       </header>
 
       {/* Main Content Area */}
-      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 md:pt-[80px] bg-[#F2F2F2]">
+      <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-dvh min-w-0 p-4 md:p-8 md:pt-[80px] bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -721,7 +721,7 @@ useEffect(() => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className="fixed bottom-6 right-6 z-50 max-w-[calc(100vw-3rem)] px-4 py-3 rounded-xl shadow-lg text-white text-xs font-semibold bg-red-600"
+                className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-[calc(100vw-3rem)] px-4 py-3 rounded-xl shadow-lg text-white text-xs font-semibold bg-red-600 break-words"
               >
                 {toast.message}
               </motion.div>

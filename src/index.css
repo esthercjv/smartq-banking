@@ -80,18 +80,86 @@ canvas {
   max-width: 100%;
 }
 
+/* Horizontally scrollable regions (tables, wide charts, toolbars):
+   contained scrolling + always-visible scrollbar on touch devices. */
+.scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #755b00 #e8e8e8;
+}
+.scroll-x::-webkit-scrollbar {
+  height: 8px;
+}
+.scroll-x::-webkit-scrollbar-track {
+  background: #e8e8e8;
+}
+.scroll-x::-webkit-scrollbar-thumb {
+  background: #755b00;
+}
+
 @media (pointer: coarse) {
   button,
+  [role="button"],
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
     min-height: 44px;
   }
 
+  button {
+    min-width: 44px;
+  }
+
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]),
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    min-height: 44px;
+  }
+
+  label:has(input[type="checkbox"]),
+  label:has(input[type="radio"]) {
+    min-width: 44px;
+  }
+
+  /* Optical tap targets for icon-only controls */
+  .tap-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .tap-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .scroll-x {
+    scrollbar-width: auto;
+  }
+  .scroll-x::-webkit-scrollbar {
+    height: 10px;
+  }
+  .scroll-x::-webkit-scrollbar-thumb {
+    background: #0a1f44;
+  }
+
   button,
-  a {
+  a,
+  [role="button"] {
     touch-action: manipulation;
   }
+}
+
+/* Keep focused form controls clear of sticky headers / mobile keyboards */
+input,
+select,
+textarea {
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: 120px;
 }
 
 .geometric-overlay {

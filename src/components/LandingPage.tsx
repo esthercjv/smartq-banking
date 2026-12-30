@@ -78,7 +78,7 @@ export default function LandingPage() {
   return (
     <div
       id="top"
-      className="min-h-screen flex flex-col bg-[#F9F9F9] text-[#1A1C1C] font-sans antialiased overflow-x-clip"
+      className="min-h-dvh flex flex-col bg-[#F9F9F9] text-[#1A1C1C] font-sans antialiased overflow-x-clip"
     >
       {/* Navigation Bar */}
       <header className="sticky top-0 z-30 bg-[#0A1F44] border-b-2 border-[#FED977]">
@@ -86,7 +86,7 @@ export default function LandingPage() {
           <a
             href="#top"
             onClick={handleScrollToTop}
-            className="inline-flex items-center gap-2.5 text-[#FFFFFF] font-sans font-bold text-[18px] tracking-tight whitespace-nowrap shrink-0 rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+            className="tap-link inline-flex items-center gap-2.5 text-[#FFFFFF] font-sans font-bold text-[18px] tracking-tight whitespace-nowrap shrink-0 rounded-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
           >
             <Landmark className="w-5 h-5 text-[#FED977] shrink-0" aria-hidden={true} />
             <span>SmartQ Banking</span>
@@ -99,21 +99,21 @@ export default function LandingPage() {
             <a
               href="#features"
               onClick={(e) => handleSectionScroll(e, 'features')}
-              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+              className="tap-link hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
             >
               Features
             </a>
             <a
               href="#how-it-works"
               onClick={(e) => handleSectionScroll(e, 'how-it-works')}
-              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+              className="tap-link hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
             >
               Guideline
             </a>
             <a
               href="#contact"
               onClick={(e) => handleSectionScroll(e, 'contact')}
-              className="hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
+              className="tap-link hover:text-[#FED977] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 rounded-none py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FED977]"
             >
               Contact
             </a>
@@ -251,7 +251,7 @@ export default function LandingPage() {
               href="https://www.pexels.com/photo/3183167/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#FED977] transition-colors"
+              className="tap-link hover:text-[#FED977] transition-colors"
             >
               Photo by fauxels from Pexels
             </a>

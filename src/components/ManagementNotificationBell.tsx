@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Bell, AlertTriangle, Info, XCircle } from 'lucide-react';
+import { Bell, AlertTriangle, Info, XCircle, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
 // Operational thresholds for the manager/admin alerts.
@@ -325,10 +325,10 @@ export default function ManagementNotificationBell({ role, buttonClassName }: Ma
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
     };
-    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('pointerdown', onDocClick);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('pointerdown', onDocClick);
       document.removeEventListener('keydown', onKey);
     };
   }, [isOpen]);
@@ -365,7 +365,8 @@ export default function ManagementNotificationBell({ role, buttonClassName }: Ma
       <button
         type="button"
         onClick={() => setIsOpen(o => !o)}
-        className={buttonClassName || DEFAULT_BUTTON_CLASS}
+        className={`${buttonClassName || DEFAULT_BUTTON_CLASS} tap-icon`}
+        aria-label="Notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -382,21 +383,31 @@ export default function ManagementNotificationBell({ role, buttonClassName }: Ma
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="fixed left-3 right-3 top-[68px] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white rounded-xl shadow-xl border border-outline-variant/30 z-50 overflow-hidden"
+            className="fixed left-3 right-3 top-[68px] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 max-h-[calc(100dvh-88px)] sm:max-h-[calc(100dvh-140px)] flex flex-col bg-white rounded-xl shadow-xl border border-outline-variant/30 z-50 overflow-hidden"
           >
-            <div className="p-4 border-b border-outline-variant/20 flex justify-between items-center">
+            <div className="p-3 sm:p-4 border-b border-outline-variant/20 flex justify-between items-center gap-2 shrink-0">
               <span className="font-bold text-primary text-sm">Notifications</span>
-              <button
-                type="button"
-                onClick={markAllRead}
-                disabled={unreadCount === 0}
-                className="text-xs font-semibold text-secondary cursor-pointer disabled:text-outline disabled:cursor-default"
-              >
-                Mark all as read
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={markAllRead}
+                  disabled={unreadCount === 0}
+                  className="text-xs font-semibold text-secondary cursor-pointer px-1.5 disabled:text-outline disabled:cursor-default"
+                >
+                  Mark all as read
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close notifications"
+                  className="inline-flex items-center justify-center p-1.5 text-on-surface-variant hover:text-primary cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-[min(20rem,60dvh)] overflow-y-auto overscroll-contain flex-1 min-h-0">
               {notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-2 p-8 text-center">
                   <Bell className="w-6 h-6 text-outline/50" />
@@ -408,15 +419,23 @@ export default function ManagementNotificationBell({ role, buttonClassName }: Ma
                 notifications.map(n => (
                   <div
                     key={n.key}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => markRead(n.key)}
-                    className={`p-4 border-b border-outline-variant/10 flex items-start gap-2.5 cursor-pointer ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        markRead(n.key);
+                      }
+                    }}
+                    className={`p-4 min-h-[44px] border-b border-outline-variant/10 flex items-start gap-2.5 cursor-pointer ${
                       n.read ? 'bg-white' : 'bg-secondary-container/20'
                     }`}
                   >
                     {iconFor(n.type)}
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-primary">{n.title}</p>
-                      <p className="text-[11px] text-on-surface-variant font-medium leading-relaxed mt-0.5">
+                      <p className="text-xs font-bold text-primary break-words">{n.title}</p>
+                      <p className="text-[11px] text-on-surface-variant font-medium leading-relaxed mt-0.5 break-words">
                         {n.message}
                       </p>
                       <p className="text-[10px] text-outline font-medium mt-1">
@@ -431,7 +450,7 @@ export default function ManagementNotificationBell({ role, buttonClassName }: Ma
               )}
             </div>
 
-            <div className="p-3 border-t border-outline-variant/20 text-center">
+            <div className="p-2 border-t border-outline-variant/20 text-center shrink-0">
               <button
                 type="button"
                 onClick={clearAll}

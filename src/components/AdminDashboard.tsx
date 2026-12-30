@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { AdminSidebar } from './AdminSubPages';
 import ManagementNotificationBell from './ManagementNotificationBell';
+import ScrollableX from './ScrollableX';
 import { Menu } from 'lucide-react';
 
 // ─── Branch hour constants ───────────────────────────────────────────────────
@@ -324,8 +325,10 @@ function KpiCard({ label, value, badge }: { label: string; value: React.ReactNod
   return (
     <div className="relative bg-white p-6 rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.02)] border border-outline-variant/30 hover:-translate-y-1 transition-all duration-300">
       {badge && <div className="absolute top-6 right-6">{badge}</div>}
-      <p className="text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">{label}</p>
-      <h3 className="text-2xl font-extrabold text-primary mt-1">{value}</h3>
+      <div className={badge ? 'pr-16 min-w-0' : 'min-w-0'}>
+        <p className="text-on-surface-variant text-[11px] font-bold uppercase tracking-wider break-words">{label}</p>
+        <h3 className="text-2xl font-extrabold text-primary mt-1 break-words">{value}</h3>
+      </div>
     </div>
   );
 }
@@ -354,6 +357,7 @@ export default function AdminDashboard() {
   const [adminData, setAdminData] = useState<AdminData | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
   const [employeeId, setEmployeeId] = useState('');
+  const [activeBar, setActiveBar] = useState<string | null>(null);
 
   useEffect(() => {
     const verifySession = async () => {
@@ -421,7 +425,7 @@ export default function AdminDashboard() {
   }, [verifiedRole]);
 
   if (loading) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
     </div>
   );
@@ -460,7 +464,7 @@ export default function AdminDashboard() {
   const contentLoading = dataLoading && (isManager ? !managerData : !adminData);
 
   return (
-    <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
+    <div className="flex min-h-dvh bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
       {/* Side Navigation Bar (single source of truth) */}
       <AdminSidebar activeItem="dashboard" />
 
@@ -471,7 +475,7 @@ export default function AdminDashboard() {
             type="button"
             onClick={() => window.dispatchEvent(new Event('smartq:toggle-sidebar'))}
             aria-label="Open navigation menu"
-            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+            className="lg:hidden tap-icon inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -479,8 +483,8 @@ export default function AdminDashboard() {
         </div>
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ManagementNotificationBell role={verifiedRole === 'admin' ? 'admin' : 'manager'} />
-          <div className="text-right hidden sm:block">
-            <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">{employeeId}</span>
+          <div className="text-right hidden sm:block min-w-0 max-w-[140px] md:max-w-[200px]">
+            <span className="text-xs font-bold text-primary block capitalize leading-none mb-1 truncate">{employeeId}</span>
             <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">{verifiedRole}</span>
           </div>
           <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
@@ -556,30 +560,47 @@ export default function AdminDashboard() {
                       <p className="text-xs text-on-surface-variant font-medium">No tickets have been issued today.</p>
                     </div>
                   ) : (
-                    <>
-                      <div className="h-[200px] flex items-end justify-between gap-2.5 px-1 relative">
-                        {hourly.map((bar) => {
-                          const maxCount = Math.max(1, ...hourly.map(h => h.count));
-                          const heightPercent = `${Math.max(bar.count > 0 ? 4 : 1, (bar.count / maxCount) * 100)}%`;
-                          return (
-                            <div key={bar.label} className="flex-1 flex flex-col items-center group relative cursor-pointer h-full justify-end">
-                              <span className="absolute -top-1 opacity-0 group-hover:opacity-100 text-[9px] font-bold text-primary transition-opacity">
-                                {bar.count}
-                              </span>
+                    <ScrollableX hint="Swipe sideways to see all hours">
+                      <div className="min-w-[420px]">
+                        <div className="h-[216px] flex items-end justify-between gap-2.5 px-1 pt-4 relative">
+                          {hourly.map((bar) => {
+                            const maxCount = Math.max(1, ...hourly.map(h => h.count));
+                            const heightPercent = `${Math.max(bar.count > 0 ? 4 : 1, (bar.count / maxCount) * 100)}%`;
+                            const isActive = activeBar === bar.label;
+                            return (
                               <div
-                                style={{ height: heightPercent }}
-                                className="w-full bg-[#fed977] hover:bg-[#755b00] transition-colors rounded-t-sm shadow-sm"
-                              />
-                            </div>
-                          );
-                        })}
+                                key={bar.label}
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`${bar.label}: ${bar.count} tickets`}
+                                onClick={() => setActiveBar(isActive ? null : bar.label)}
+                                onFocus={() => setActiveBar(bar.label)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    setActiveBar(isActive ? null : bar.label);
+                                  }
+                                }}
+                                className="flex-1 flex flex-col items-center group relative cursor-pointer h-full justify-end focus:outline-none"
+                              >
+                                <span className={`absolute top-0 text-[9px] font-bold text-primary transition-opacity ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus:opacity-100'}`}>
+                                  {bar.count}
+                                </span>
+                                <div
+                                  style={{ height: heightPercent }}
+                                  className={`w-full transition-colors rounded-t-sm shadow-sm ${isActive ? 'bg-[#755b00]' : 'bg-[#fed977] hover:bg-[#755b00]'}`}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-sans">
+                          {hourly.map(bar => (
+                            <span key={bar.label}>{bar.label}</span>
+                          ))}
+                        </div>
                       </div>
-                      <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-sans">
-                        {hourly.map(bar => (
-                          <span key={bar.label}>{bar.label}</span>
-                        ))}
-                      </div>
-                    </>
+                    </ScrollableX>
                   )}
                 </div>
 
@@ -599,36 +620,38 @@ export default function AdminDashboard() {
                       <p className="text-xs text-on-surface-variant font-medium">Not enough data yet</p>
                     </div>
                   ) : (
-                    <>
-                      <div className="h-[200px] relative w-full pt-4">
-                        <svg className="w-full h-full" viewBox="0 0 500 200" preserveAspectRatio="none">
-                          <defs>
-                            <linearGradient id="adminChartGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#0a1f44" stopOpacity="0.1" />
-                              <stop offset="100%" stopColor="#0a1f44" stopOpacity="0" />
-                            </linearGradient>
-                          </defs>
-                          <path d={areaPath} fill="url(#adminChartGrad)" />
-                          <path d={linePath} fill="none" stroke="#0a1f44" strokeLinecap="round" strokeWidth="3.5" />
+                    <ScrollableX hint="Swipe sideways to see all days">
+                      <div className="min-w-[560px]">
+                        <div className="h-[200px] relative w-full pt-4">
+                          <svg className="w-full h-full" viewBox="0 0 500 200" preserveAspectRatio="none">
+                            <defs>
+                              <linearGradient id="adminChartGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#0a1f44" stopOpacity="0.1" />
+                                <stop offset="100%" stopColor="#0a1f44" stopOpacity="0" />
+                              </linearGradient>
+                            </defs>
+                            <path d={areaPath} fill="url(#adminChartGrad)" />
+                            <path d={linePath} fill="none" stroke="#0a1f44" strokeLinecap="round" strokeWidth="3.5" />
+                            {trendPoints.map((p, i) => (
+                              <circle
+                                key={`${p.label}-${i}`}
+                                cx={p.x}
+                                cy={p.y}
+                                r={i === trendPoints.length - 1 ? 6 : 4.5}
+                                fill={i === trendPoints.length - 1 ? '#755b00' : '#0a1f44'}
+                              >
+                                <title>{`${p.label}: ${formatDuration(p.avgMs)}`}</title>
+                              </circle>
+                            ))}
+                          </svg>
+                        </div>
+                        <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-sans">
                           {trendPoints.map((p, i) => (
-                            <circle
-                              key={`${p.label}-${i}`}
-                              cx={p.x}
-                              cy={p.y}
-                              r={i === trendPoints.length - 1 ? 6 : 4.5}
-                              fill={i === trendPoints.length - 1 ? '#755b00' : '#0a1f44'}
-                            >
-                              <title>{`${p.label}: ${formatDuration(p.avgMs)}`}</title>
-                            </circle>
+                            <span key={`${p.label}-lbl-${i}`} className="whitespace-nowrap px-1">{p.label} {formatDuration(p.avgMs)}</span>
                           ))}
-                        </svg>
+                        </div>
                       </div>
-                      <div className="flex justify-between mt-4 text-[9px] text-on-surface-variant font-bold border-t border-outline-variant/15 pt-2.5 font-sans">
-                        {trendPoints.map((p, i) => (
-                          <span key={`${p.label}-lbl-${i}`}>{p.label} {formatDuration(p.avgMs)}</span>
-                        ))}
-                      </div>
-                    </>
+                    </ScrollableX>
                   )}
                 </div>
               </section>
@@ -640,13 +663,13 @@ export default function AdminDashboard() {
                     <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">Recent Queue Activity</h3>
                     <span className="text-xs text-secondary hover:underline cursor-pointer font-bold select-none" onClick={() => navigate('/status-monitoring')}>View All</span>
                   </div>
-                  <div className="overflow-x-auto">
+                  <ScrollableX>
                     {recent === null ? (
                       <p className="p-6 text-xs text-on-surface-variant font-medium">Data unavailable.</p>
                     ) : recent.length === 0 ? (
                       <p className="p-6 text-xs text-on-surface-variant font-medium">No tickets found.</p>
                     ) : (
-                      <table className="w-full text-left">
+                      <table className="w-full text-left min-w-[640px]">
                         <thead className="bg-[#00081e] text-white">
                           <tr className="text-[10px] uppercase font-sans font-bold tracking-wider">
                             <th className="p-4">Ticket ID</th>
@@ -676,7 +699,7 @@ export default function AdminDashboard() {
                         </tbody>
                       </table>
                     )}
-                  </div>
+                  </ScrollableX>
                 </div>
               </section>
             </div>
@@ -762,13 +785,13 @@ export default function AdminDashboard() {
                   <div className="p-6 border-b border-outline-variant/30">
                     <h3 className="text-sm font-extrabold text-primary uppercase tracking-wide">Recent Sign-ups</h3>
                   </div>
-                  <div className="overflow-x-auto">
+                  <ScrollableX>
                     {!a || a.signups === null ? (
                       <p className="p-6 text-xs text-on-surface-variant font-medium">—</p>
                     ) : signupsEmpty ? (
                       <p className="p-6 text-xs text-on-surface-variant font-medium">No users yet.</p>
                     ) : (
-                      <table className="w-full text-left">
+                      <table className="w-full text-left min-w-[320px]">
                         <thead className="bg-[#00081e] text-white">
                           <tr className="text-[10px] uppercase font-sans font-bold tracking-wider">
                             <th className="p-4">User</th>
@@ -789,7 +812,7 @@ export default function AdminDashboard() {
                         </tbody>
                       </table>
                     )}
-                  </div>
+                  </ScrollableX>
                 </div>
               </section>
             </div>

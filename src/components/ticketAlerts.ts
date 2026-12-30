@@ -60,7 +60,12 @@ let serviceWorkerRegistration: Promise<ServiceWorkerRegistration> | null = null;
 function getServiceWorkerRegistration(): Promise<ServiceWorkerRegistration> | null {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
   if (!serviceWorkerRegistration) {
-    serviceWorkerRegistration = navigator.serviceWorker.register('/sw.js');
+    try {
+      serviceWorkerRegistration = navigator.serviceWorker.register('/sw.js');
+    } catch (err) {
+      console.error('ticketAlerts: service worker registration failed', err);
+      return null;
+    }
   }
   return serviceWorkerRegistration;
 }
@@ -117,7 +122,7 @@ export async function deviceAlert({ userId, key, title, body, urgent }: DeviceAl
   }
 
   // 4. Vibrate on devices that support it.
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try {
       navigator.vibrate(urgent ? [300, 150, 300, 150, 600] : [200, 100, 200]);
     } catch (err) {

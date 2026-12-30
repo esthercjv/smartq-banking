@@ -358,14 +358,14 @@ export default function CustomerDashboard() {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
     </div>
   );
 
   if (!verifiedRole) {
     return (
-      <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+      <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
         <p className="text-sm text-on-surface-variant font-medium animate-pulse">
           Verifying session...
         </p>
@@ -374,7 +374,7 @@ export default function CustomerDashboard() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
+    <div className="flex min-h-dvh bg-[#F2F2F2] w-full text-on-surface select-none font-sans">
 
       {mobileNavOpen && (
         <div
@@ -385,7 +385,7 @@ export default function CustomerDashboard() {
       )}
 
       {/* Side Navigation Shell */}
-      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-primary-container shadow-lg flex flex-col p-4 z-50 transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
@@ -408,7 +408,7 @@ export default function CustomerDashboard() {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+        <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
           <button
             type="button"
             onClick={() => navigate('/customer-dashboard')}
@@ -467,25 +467,25 @@ export default function CustomerDashboard() {
           type="button"
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open navigation menu"
-          className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors cursor-pointer"
+          className="lg:hidden tap-icon inline-flex items-center justify-center p-2.5 -ml-1 text-primary hover:bg-surface-container transition-colors cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0 min-w-0">
           <NotificationBell />
 
-          <div className="h-8 w-[1px] bg-outline-variant/50" />
+          <div className="hidden sm:block h-8 w-[1px] bg-outline-variant/50" />
 
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="text-right hidden sm:block min-w-0 max-w-[140px] md:max-w-[200px]">
+              <span className="text-xs font-bold text-primary block capitalize leading-none mb-1 truncate">
                 {displayName}
               </span>
               <span className="text-[10px] text-on-surface-variant font-medium block uppercase tracking-wider">
                 Customer
               </span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm">
+            <div className="w-10 h-10 rounded-full bg-primary-container overflow-hidden border-2 border-secondary-container shadow-sm flex items-center justify-center text-white font-bold text-sm shrink-0">
               {displayName.charAt(0).toUpperCase()}
             </div>
           </div>
@@ -493,7 +493,7 @@ export default function CustomerDashboard() {
       </header>
 
       {/* Main Content Workspace */}
-     <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-screen min-w-0 p-4 md:p-8 lg:pt-[100px] bg-[#F2F2F2]">
+     <main className="lg:ml-[250px] pt-[80px] flex-grow min-h-dvh min-w-0 p-4 md:p-8 lg:pt-[100px] bg-[#F2F2F2]">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -552,22 +552,22 @@ export default function CustomerDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 mb-8 items-stretch">
 
             {/* Live Queue Display */}
-            <div className="lg:col-span-6 bg-primary-container rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col justify-between relative overflow-hidden group min-h-[300px]">
+            <div className="lg:col-span-6 bg-primary-container rounded-3xl p-5 sm:p-8 shadow-xl flex flex-col justify-between relative overflow-hidden group min-h-[220px] sm:min-h-[300px] min-w-0">
               <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/15 rounded-full -mr-24 -mt-24 blur-3xl group-hover:scale-110 transition-transform duration-700" />
 
               {liveNowServing ? (
                 <>
-                  <div className="flex justify-between items-start relative z-10 w-full">
-                    <div>
+                  <div className="flex justify-between items-start gap-3 relative z-10 w-full">
+                    <div className="min-w-0">
                       <span className="text-secondary-fixed text-xs font-bold tracking-[0.2em] uppercase">
                         Now Serving
                       </span>
-                      <div className="text-5xl sm:text-6xl md:text-8xl font-black text-surface-container-lowest mt-2 tracking-tighter hover:scale-105 transition-transform origin-left font-sans">
+                      <div className="text-4xl sm:text-6xl md:text-8xl font-black text-surface-container-lowest mt-2 tracking-tighter hover:scale-105 transition-transform origin-left font-sans break-words max-w-full">
                         {liveNowServing.number}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-on-primary-container/20 px-3 py-1.5 rounded-none border border-on-primary-container/30 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 bg-on-primary-container/20 px-3 py-1.5 rounded-none border border-on-primary-container/30 backdrop-blur-sm shrink-0">
                       <span className="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_8px_#22c55e] animate-ping" />
                       <span className="text-white text-[10px] font-bold uppercase tracking-widest">
                         Live

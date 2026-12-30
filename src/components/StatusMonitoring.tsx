@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import NotificationBell from './NotificationBell';
 import StaffNotificationBell from './StaffNotificationBell';
 import ManagementNotificationBell from './ManagementNotificationBell';
+import ScrollableX from './ScrollableX';
 import { 
   Landmark, 
   Radio,
@@ -295,7 +296,7 @@ useEffect(() => {
 }, []);
 
    if (loading) return (
-    <div className="min-h-screen bg-[#F2F2F2] flex items-center justify-center">
+    <div className="min-h-dvh bg-[#F2F2F2] flex items-center justify-center">
       <p className="text-sm text-on-surface-variant font-medium animate-pulse">Loading...</p>
     </div>
   );
@@ -351,7 +352,7 @@ const handleLogout = async () => {
 
     if (isCustomer) {
       return (
-        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
@@ -374,7 +375,7 @@ const handleLogout = async () => {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+          <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
             <button 
               type="button"
               onClick={() => navigate('/customer-dashboard')}
@@ -430,7 +431,7 @@ const handleLogout = async () => {
 
     if (isStaff) {
       return (
-        <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
@@ -453,7 +454,7 @@ const handleLogout = async () => {
             </p>
           </div>
 
-          <nav className="flex flex-col gap-2 flex-grow" onClick={() => setMobileNavOpen(false)}>
+          <nav className="flex flex-col gap-2 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1" onClick={() => setMobileNavOpen(false)}>
             <button 
               type="button"
               onClick={() => navigate('/queue-control-center')}
@@ -493,7 +494,7 @@ const handleLogout = async () => {
 
     // Manager and Admin
     return (
-      <aside className={`fixed left-0 top-0 h-full w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed left-0 top-0 h-dvh w-[250px] max-w-[85vw] bg-[#0a1f44] shadow-lg flex flex-col p-4 z-50 text-white font-sans transition-transform lg:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
@@ -516,7 +517,7 @@ const handleLogout = async () => {
           </p>
         </div>
 
-        <nav className="flex flex-col gap-1.5 flex-grow overflow-y-auto pr-1 custom-scrollbar" onClick={() => setMobileNavOpen(false)}>
+        <nav className="flex flex-col gap-1.5 flex-grow overflow-y-auto overscroll-contain min-h-0 pr-1 custom-scrollbar" onClick={() => setMobileNavOpen(false)}>
           <button 
             type="button"
             onClick={() => navigate('/admin-dashboard')}
@@ -593,7 +594,7 @@ const handleLogout = async () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f9f9f9] w-full text-[#1a1c1c] select-none font-sans antialiased">
+    <div className="flex min-h-dvh bg-[#f9f9f9] w-full text-[#1a1c1c] select-none font-sans antialiased">
       
       {mobileNavOpen && (
         <div
@@ -613,7 +614,7 @@ const handleLogout = async () => {
             type="button"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Open navigation menu"
-            className="lg:hidden inline-flex items-center justify-center p-2.5 -ml-1 text-[#00081e] hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+            className="lg:hidden tap-icon inline-flex items-center justify-center p-2.5 -ml-1 text-[#00081e] hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -637,8 +638,8 @@ const handleLogout = async () => {
           <div className="hidden sm:block h-8 w-[1px] bg-[#c5c6cf]" />
 
           <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
-              <p className="text-xs font-semibold text-[#00081e] leading-none block capitalize">{namePrefix}</p>
+            <div className="text-right hidden sm:block min-w-0 max-w-[140px] md:max-w-[200px]">
+              <p className="text-xs font-semibold text-[#00081e] leading-none block capitalize truncate">{namePrefix}</p>
               <p className="text-[10px] text-[#44464e] font-semibold uppercase tracking-wider mt-0.5">{userRole}</p>
             </div>
             <div className="w-10 h-10 rounded-full bg-[#ffe08f] flex items-center justify-center text-[#755b00] border-2 border-[#fed977] overflow-hidden font-bold shrink-0">
@@ -649,7 +650,7 @@ const handleLogout = async () => {
       </header>
 
       {/* 3. Main Board Canvas */}
-      <main className="lg:ml-[250px] pt-[84px] p-4 md:p-8 flex-grow min-h-screen min-w-0">
+      <main className="lg:ml-[250px] pt-[84px] p-4 md:p-8 flex-grow min-h-dvh min-w-0">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -662,7 +663,7 @@ const handleLogout = async () => {
             <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full -ml-16 -mb-16 pointer-events-none"></div>
             
             <div className="relative z-10 space-y-1 min-w-0">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-none tracking-tight font-sans break-words">
+              <h3 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight sm:leading-none tracking-tight font-sans break-words">
                 NOW SERVING {nowServing || '—'}
               </h3>
               {!isCustomerView && (
@@ -688,7 +689,7 @@ const handleLogout = async () => {
                   <div className="flex p-1 bg-[#eeeeee] rounded-xl border border-gray-200">
                     <button 
                       onClick={() => setActiveFilter('all')}
-                      className={`px-4 py-1 text-xs font-bold rounded-lg transition-all ${
+                      className={`px-4 py-1 min-h-[44px] inline-flex items-center text-xs font-bold rounded-lg transition-all ${
                         activeFilter === 'all' 
                           ? 'bg-white text-[#00081e] shadow-sm' 
                           : 'text-[#44464e] hover:text-[#00081e]'
@@ -698,7 +699,7 @@ const handleLogout = async () => {
                     </button>
                     <button 
                       onClick={() => setActiveFilter('waiting')}
-                      className={`px-4 py-1 text-xs font-bold rounded-lg transition-all ${
+                      className={`px-4 py-1 min-h-[44px] inline-flex items-center text-xs font-bold rounded-lg transition-all ${
                         activeFilter === 'waiting' 
                           ? 'bg-white text-[#00081e] shadow-sm' 
                           : 'text-[#44464e] hover:text-[#00081e]'
@@ -708,7 +709,7 @@ const handleLogout = async () => {
                     </button>
                     <button 
                       onClick={() => setActiveFilter('serving')}
-                      className={`px-4 py-1 text-xs font-bold rounded-lg transition-all ${
+                      className={`px-4 py-1 min-h-[44px] inline-flex items-center text-xs font-bold rounded-lg transition-all ${
                         activeFilter === 'serving' 
                           ? 'bg-white text-[#00081e] shadow-sm' 
                           : 'text-[#44464e] hover:text-[#00081e]'
@@ -743,7 +744,7 @@ const handleLogout = async () => {
               </div>
 
               {/* Responsive Queue Table — privacy-respecting (no customer names) */}
-              <div className="overflow-x-auto">
+              <ScrollableX hint="Swipe sideways to see all columns">
                 <table className={`w-full text-left border-collapse ${isCustomerView ? 'min-w-[420px]' : 'min-w-[560px]'}`}>
                   <thead>
                     <tr className="bg-[#00081e] text-white">
@@ -816,7 +817,7 @@ const handleLogout = async () => {
                     )}
                   </tbody>
                 </table>
-              </div>
+              </ScrollableX>
 
             </div>
 
