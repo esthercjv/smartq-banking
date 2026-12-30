@@ -3185,9 +3185,7 @@ export function WaitTimePredictionScreen() {
   const [hasActiveTicket, setHasActiveTicket] = useState<boolean>(false);
   const [activeTicket, setActiveTicket] = useState<any>(null);
 
-  // Live countdown: a fixed deadline per ticket position plus a 1-second clock.
-  const [deadline, setDeadline] = useState<number | null>(null);
-  const [estimateTotalMs, setEstimateTotalMs] = useState<number>(0);
+  // Live countdown: the ticket's own deadline plus a 1-second clock.
   const [now, setNow] = useState<number>(() => Date.now());
   const [alertPermission, setAlertPermission] = useState<NotificationPermission | 'unsupported'>(
     () => getAlertPermission()
@@ -3303,42 +3301,49 @@ export function WaitTimePredictionScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Wait-time estimate from the offline regression model (src/ml/waitTimeModel.ts).
-  // Active ticket: people ahead + the hour the ticket was issued (the model
-  // applies the peak flag itself). No ticket: current queue length + current hour.
   const activeTicketIssueHour = activeTicket?.created_at
     ? new Date(activeTicket.created_at).getHours()
     : null;
   const predictionHour = activeTicketIssueHour ?? new Date().getHours();
-  const estimate = predictWaitMinutes(peopleAhead, predictionHour);
   const isPredictionPeak = isPeakHour(predictionHour);
 
-  const finalWaitTime = Math.max(1, Math.round(estimate));
+  // Active ticket: use the stored estimate and createdAt so the deadline survives
+  // navigation and refreshes. No ticket: keep the live model prediction.
+  const activeTicketEstimatedWait =
+    activeTicket?.estimated_wait !== null && activeTicket?.estimated_wait !== undefined
+      ? Number(activeTicket.estimated_wait)
+      : null;
+  const activeTicketCreatedMs = activeTicket?.created_at
+    ? new Date(activeTicket.created_at).getTime()
+    : null;
+  const ticketDeadline =
+    activeTicketCreatedMs !== null && activeTicketEstimatedWait !== null
+      ? activeTicketCreatedMs + activeTicketEstimatedWait * 60000
+      : null;
 
-  // Unrounded estimate in minutes — keeps second-level accuracy for the countdown.
-  const remainingMinutes = Math.max(0, estimate);
+  const finalWaitTime = activeTicket
+    ? Math.max(0, Math.round(activeTicketEstimatedWait ?? 0))
+    : Math.max(1, Math.round(predictWaitMinutes(peopleAhead, predictionHour)));
 
-  // 1-second clock for the live countdown.
+  // 1-second clock for the countdown.
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // The deadline is set only when the ticket changes, so the timer never jumps on the 10-second refresh.
-  useEffect(() => {
-    if (!activeTicket || activeTicket.status !== 'waiting') return;
-    const totalMs = remainingMinutes * 60000;
-    setEstimateTotalMs(totalMs);
-    setDeadline(Date.now() + totalMs);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTicket?.id, activeTicket?.status]);
-
   const remainingSeconds =
-    deadline === null ? 0 : Math.max(0, Math.round((deadline - now) / 1000));
+    ticketDeadline === null || activeTicket?.status !== 'waiting'
+      ? 0
+      : Math.max(0, Math.round((ticketDeadline - now) / 1000));
 
   const countdownProgress =
-    deadline !== null && estimateTotalMs > 0
-      ? Math.min(1, Math.max(0, 1 - (deadline - now) / estimateTotalMs))
+    activeTicketCreatedMs !== null &&
+    activeTicketEstimatedWait !== null &&
+    activeTicketEstimatedWait > 0
+      ? Math.min(
+          1,
+          Math.max(0, (now - activeTicketCreatedMs) / (activeTicketEstimatedWait * 60000))
+        )
       : 0;
 
   const formatClock = (totalSeconds: number) => {
@@ -3479,7 +3484,7 @@ export function WaitTimePredictionScreen() {
                           ) : (
                             <div className="w-full max-w-md mb-8 text-center">
                               <p className="text-5xl sm:text-6xl font-extrabold text-primary font-sans tracking-tight leading-none">
-                                {deadline === null ? '--:--' : formatClock(remainingSeconds)}
+                                {ticketDeadline === null ? '--:--' : formatClock(remainingSeconds)}
                               </p>
                               <p className="text-xs text-on-surface-variant font-semibold uppercase tracking-wider mt-3">
                                 Estimated time until your turn
