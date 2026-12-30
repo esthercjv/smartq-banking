@@ -303,7 +303,7 @@ useEffect(() => {
 const handleLogout = async () => {
   await supabase.auth.signOut();
   localStorage.removeItem('activeTicket');
-  navigate('/login');
+  navigate(userRole === 'customer' ? '/login' : '/staff-login');
 };
 
   const handleReloadBoard = () => {

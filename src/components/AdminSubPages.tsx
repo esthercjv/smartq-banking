@@ -79,7 +79,7 @@ export function AdminSidebar({ activeItem }: SidebarProps) {
   localStorage.removeItem('userEmail');
   localStorage.removeItem('userName');
   localStorage.removeItem('employeeId');
-  navigate('/login');
+  navigate(userRole === 'customer' ? '/login' : '/staff-login');
 };
 
   const overlay = mobileOpen ? (

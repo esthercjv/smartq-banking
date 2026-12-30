@@ -428,7 +428,7 @@ useEffect(() => {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     localStorage.removeItem('activeTicket');
-    navigate('/login');
+    navigate('/staff-login');
   };
 
   if (loading) return (

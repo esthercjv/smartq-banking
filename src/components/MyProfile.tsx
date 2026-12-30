@@ -96,7 +96,7 @@ export default function MyProfile() {
     localStorage.removeItem('userEmail');
     localStorage.removeItem('userName');
     localStorage.removeItem('employeeId');
-    navigate('/login');
+    navigate(userRole === 'customer' ? '/login' : '/staff-login');
   };
 
   const isCustomer = userRole === 'customer';
